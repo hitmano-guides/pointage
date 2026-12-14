@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Xperium Pointage</title>
+<meta name="theme-color" content="#EEF1F5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pointage">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/xperium-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/xperium-192.png">
+<style>
+/* IBM Plex, copiée dans l'appli (licence : polices/LICENSE.txt) : aucun lien vers Internet. Graisses : 400 et 600 (Sans, le 600 sert aussi pour 700), 500 (Mono). */
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-style:normal;font-display:swap;src:url("polices/IBMPlexSans-Regular-Latin1.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600 700;font-style:normal;font-display:swap;src:url("polices/IBMPlexSans-SemiBold-Latin1.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:swap;src:url("polices/IBMPlexMono-Medium-Latin1.woff2") format("woff2")}
+/* Charte Xperium : thème clair par défaut, thème sombre en option. Style rectiligne : angles de 4 px au plus. */
+:root{
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --bg:#EEF1F5; --panel:#FFFFFF; --panel2:#F7F8FA; --line:#D5DAE1; --line-soft:#E6E9EE;
+  --ink:#1F2933; --ink2:#5B6573; --ink3:#8A93A0;
+  --accent:#2563EB; --accent-txt:#2563EB; --accent-line:#BFD5FB;
+  --warn:#E07B00; --warn-soft:#FDF1DF; --warn-line:#F6D3A0; --warn-txt:#9A4A00;
+  --ok:#16A34A; --ok-soft:#E8F6EC; --ok-line:#BFE5CA; --ok-txt:#166534;
+  --pause:#EAB308; --pause-ink:#1F2933; --stop:#DC2626; --stop-txt:#B91C1C;
+  --voile:rgba(31,41,51,.5);
+  color-scheme:light;
+}
+:root.sombre{
+  --bg:#262B32; --panel:#30363E; --panel2:#383F48; --line:#4A525D; --line-soft:#3F4650;
+  --ink:#E2E5E9; --ink2:#B3BBC5; --ink3:#8C95A1;
+  --accent-txt:#7AA7FA; --accent-line:#3F5E92;
+  --warn-soft:#463724; --warn-line:#6B5129; --warn-txt:#F2C27D;
+  --stop-txt:#F4A6A6;
+  --ok-soft:#243B2E; --ok-line:#33593F; --ok-txt:#86D99F;
+  --voile:rgba(10,12,15,.72);
+  color-scheme:dark;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.4;font-synthesis:none;-webkit-text-size-adjust:100%}
+.appli{min-height:100%;min-height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:0 auto;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 16px;border-bottom:1px solid var(--line)}
+h1{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;white-space:nowrap}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:square;stroke-linejoin:miter;flex:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.theme{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:3px;background:var(--panel2);flex:none}
+.theme button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:44px;padding:0 8px;background:none;border:1px solid transparent;border-radius:2px;color:var(--ink2);font-size:13px;font-weight:600}
+.theme button[aria-pressed="true"]{background:var(--panel);border-color:var(--accent-line);color:var(--accent-txt)}
+/* Petit écran : les mots sont cachés à l'œil, mais restent lus par l'aide vocale. */
+@media (max-width:359px){.theme .mot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+
+main{flex:1;display:flex;flex-direction:column;padding:16px}
+h2{font-size:24px;font-weight:600;margin-bottom:4px}
+.info{color:var(--ink2);font-size:13px;margin-bottom:16px}
+.alerte{background:var(--warn-soft);border:1px solid var(--warn-line);border-left:3px solid var(--warn);border-radius:3px;color:var(--warn-txt);padding:12px;margin-bottom:12px;font-weight:600}
+.alerte[hidden]{display:none}
+[hidden]{display:none !important}
+section{flex:1;display:flex;flex-direction:column}
+.vide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:16px 0}
+.cadre{width:104px;height:104px;border:1px dashed var(--line);border-radius:3px;display:flex;align-items:center;justify-content:center;color:var(--ink3)}
+.vide h3{font-size:19px;font-weight:600}
+.vide p{color:var(--ink2);max-width:290px}
+/* Les boutons du bas restent atteignables quand la liste défile. */
+.bas{display:flex;flex-direction:column;gap:12px;margin-top:auto;position:sticky;bottom:0;background:var(--bg);padding:12px 0 18px}
+.btn{min-height:60px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:2px;font-size:19px;font-weight:600;border:1px solid transparent;padding:8px 12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.bleu{background:var(--accent);color:#fff}
+.sec{background:var(--panel);border-color:var(--line);font-size:16px}
+.vert{background:#15803D;color:#fff;min-height:96px;font-size:24px}
+
+.dossiers{list-style:none;display:flex;flex-direction:column;gap:10px}
+.carte{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:14px;display:block}
+.carte .nom-carte{display:flex;gap:10px;align-items:flex-start;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.carte .nom-carte svg{color:var(--ink3);margin-top:2px}
+.carte .nom-carte span{min-width:0}
+.carte .chiffres{display:block;margin-top:10px;color:var(--ink2);font-family:var(--mono);font-weight:500;font-size:14px}
+
+.ligne-haut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.retour{text-align:left;min-height:44px;display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--ink2);font-size:14px;padding-right:12px}
+.petit{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--panel);border:1px solid var(--line);border-radius:2px;color:var(--ink2);font-size:14px;font-weight:600}
+.titre-ecran{font-size:19px;font-weight:600;overflow-wrap:anywhere}
+.chrono-bloc{display:flex;flex-direction:column;align-items:center;gap:12px;border:1px solid var(--line);background:var(--panel);border-radius:3px;padding:24px 8px}
+.chrono{font-family:var(--mono);font-weight:500;font-size:min(58px,16vw);line-height:1;color:var(--ink3)}
+.etat,.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--line);border-radius:2px;background:var(--panel2);color:var(--ink2);font-size:13px;font-weight:600}
+.etat i,.badge i{width:8px;height:8px;background:currentColor}
+.chrono.marche{color:var(--ink)}
+.etat.cours i,.badge.cours i{border-radius:4px}
+.etat.stoppe i,.badge.stoppe i{height:9px;background:linear-gradient(90deg,currentColor 3px,transparent 3px 5px,currentColor 5px)}
+.etat.cours,.badge.cours{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok-txt)}
+.etat.stoppe,.badge.stoppe{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn-txt)}
+.jaune{background:var(--pause);color:var(--pause-ink)}
+.rouge{background:var(--stop);color:#fff}
+.carte.cours{border-color:var(--ok-line);border-left:3px solid var(--ok)}
+.carte.pause{border-color:var(--warn-line);border-left:3px solid var(--warn)}
+.carte .bas-carte{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.carte .bas-carte .chiffres{margin-top:0}
+.cases{display:flex;flex-wrap:wrap;gap:1px;background:var(--line-soft);border:1px solid var(--line);border-radius:3px;margin-top:10px}
+.cases div{flex:1 1 0;background:var(--bg);padding:10px 4px;text-align:center}
+.cases dd{white-space:nowrap}
+.cases dt{color:var(--ink2);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.cases dd{font-family:var(--mono);font-weight:500;font-size:15px}
+#avert-heure{margin:0 0 10px}
+@media (max-width:359px){.cases div{padding:10px 2px}.cases dd{font-size:13px}.cases dt{font-size:10px;letter-spacing:0}}
+/* Fenêtre de confirmation (écran 09) : en bas, sous le pouce. */
+dialog{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:20px 16px 16px;
+  width:calc(100% - 32px);max-width:568px;max-height:calc(100% - 32px);overflow:auto;margin:auto auto max(16px,env(safe-area-inset-bottom))}
+dialog::backdrop{background:var(--voile)}
+dialog:focus{outline:0}
+dialog h3{font-size:21px;line-height:1.3;margin-bottom:14px}
+.ligne2{border:1px solid var(--line-soft);background:var(--panel2);padding:10px 12px;margin-bottom:8px;font-size:14px;overflow-wrap:anywhere}
+.ligne2 b{display:block;font-weight:600}
+.ligne2 span{color:var(--ink2)}
+dialog .btn{width:100%;min-height:60px;margin-top:10px;font-size:17px}
+#reprendre{min-height:60px;font-size:19px}
+/* Petit écran : on resserre pour que le chrono et les boutons tiennent ensemble. */
+@media (max-height:640px){
+  .chrono-bloc{gap:8px;padding:14px 8px}
+  #vue-chantier .btn{min-height:52px}
+  #vue-chantier #demarrer{min-height:72px}
+  #vue-chantier #reprendre{min-height:52px}
+  #vue-chantier .bas{gap:8px;padding:8px 0 10px}
+}
+.sect{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:18px 0 8px}
+/* Liste des pointages (écrans 03 et 04) : date · durée · montant, puis le Total. */
+.liste-p{border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+.liste-p table,.liste-p tbody,.liste-p tfoot{display:block}
+.liste-p table{font-family:var(--mono);font-weight:500;font-size:14px}
+.liste-p tr{position:relative;display:grid;grid-template-columns:10ch minmax(0,1fr) auto 14px;column-gap:10px;align-items:center;min-height:48px;padding:6px 10px 6px 12px}
+.liste-p tr+tr,.liste-p tfoot tr{border-top:1px solid var(--line-soft)}
+.liste-p td{display:block}
+.liste-p .somme,.liste-p #total-montant{grid-column:3;text-align:right;white-space:nowrap}
+.liste-p .temps{color:var(--ink2)}
+.liste-p .temps span{display:inline-block;white-space:nowrap}
+.liste-p .marque{color:var(--ok-txt)}
+.liste-p .marque.stoppe{color:var(--warn-txt)}
+.liste-p .corrige{font-family:var(--sans);font-size:12px}
+.liste-p .temps .corrige{white-space:normal}
+#ajouter-oubli{width:100%;margin-bottom:10px}
+#vue-oublie .bas{position:static}
+#vue-oublie .sect{margin-bottom:0}
+.liste-p .averif{font-family:var(--sans);font-size:12px;font-weight:600;color:var(--warn-txt);margin-right:4px}
+.liste-p .temps svg{display:inline-block;vertical-align:-3px;margin-right:6px;color:var(--warn-txt)}
+.liste-p .fleche{grid-column:4;color:var(--ink3)}
+.liste-p .note{grid-column:1/-1;font-family:var(--sans);font-weight:400;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.liste-p .ouvrir{position:absolute;inset:0;width:100%;background:none;border:0}
+.liste-p tfoot tr{background:var(--panel2)}
+.liste-p tfoot .date{font-family:var(--sans);font-weight:600}
+.liste-p tfoot .temps{color:var(--ink)}
+@media (max-width:359px){.liste-p table{font-size:13px}.liste-p tr{grid-template-columns:5ch minmax(0,1fr) auto 14px;column-gap:6px;padding-left:8px;padding-right:6px}}
+/* Rangés à part : jamais effacés, seulement mis de côté. */
+.lien{min-height:44px;width:100%;background:none;border:0;color:var(--accent-txt);font-size:14px;font-weight:600;text-align:left;margin-top:6px}
+.ecarte{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line-soft);font-family:var(--mono);font-weight:500;font-size:13px;color:var(--ink2)}
+/* Détail d'un pointage (écran 06). */
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.deux>div{min-width:0}
+input[type="time"],input[type="date"]{font-family:var(--mono);font-weight:500;font-size:19px;min-width:0;-webkit-appearance:none;appearance:none;display:block}
+select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:2px;font:inherit;font-size:17px;color:var(--ink)}
+select{min-height:56px;padding:0 10px}
+textarea{min-height:96px;padding:12px 14px;resize:vertical}
+select:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-line)}
+.fixe{min-height:56px;display:flex;align-items:center;border:1px dashed var(--line);border-radius:2px;padding:0 14px;color:var(--ink2)}
+#vue-detail .cases{margin-top:16px}
+#vue-detail .bas{position:static}
+#vue-detail .lien{text-align:center;color:var(--stop-txt)}
+.tab{border:1px solid var(--line);border-radius:3px;background:var(--panel);padding:14px 12px;color:var(--ink2);font-size:14px}
+#fenetre-texte{white-space:pre-line}
+/* Un nom sans espace passe à la ligne n'importe où : la page ne glisse jamais de côté. */
+.ligne-haut>*,.retour span,#x-message,#x-rappel-message{min-width:0;overflow-wrap:anywhere}
+.retour svg{flex:none}
+.choix small{max-width:100%}
+/* Trop peu de place : les boutons passent juste sous le chrono et défilent avec la page. */
+#vue-chantier.serre .bas{position:static;order:1;margin-top:0}
+#vue-chantier.serre .chrono-bloc~:not(.bas){order:2}
+/* Bandeau de 19 h. */
+.bandeau{background:var(--warn-soft);border:1px solid var(--warn-line);border-left:3px solid var(--warn);border-radius:3px;padding:14px;margin-bottom:12px}
+.bandeau p{color:var(--warn-txt);font-size:16px;margin-bottom:12px;overflow-wrap:anywhere}
+.bandeau .btn{width:100%;min-height:56px;font-size:17px;margin-bottom:10px;background:var(--panel);border-color:var(--ink2);color:var(--ink)}
+.bandeau div{display:flex;justify-content:center}
+.bandeau .lien{width:auto;margin-top:0;color:var(--warn-txt);text-decoration:underline}
+#x-rappel-message:empty{margin:0}
+:root.sombre .choix button[aria-pressed="true"]{color:#93BBFD}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+.choix button{min-height:56px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;background:none;border:1px solid transparent;border-radius:2px;color:var(--ink2);font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.choix small{font-weight:400;font-size:12px}
+.choix button[aria-pressed="true"]{background:var(--panel2);border-color:var(--accent);color:var(--accent-txt)}
+.resume-x{font-family:var(--mono);font-weight:500;font-size:14px;margin-top:12px}
+#vue-exporter .btn{width:100%;margin-top:12px}
+#vue-exporter .info{margin:8px 0 0}
+#x-encours{color:var(--warn-txt);font-weight:600}
+#x-message:empty{margin:0}
+
+form{flex:1;display:flex;flex-direction:column}
+/* Dans une saisie, les boutons suivent les champs : ils ne doivent jamais en cacher un (petit écran, clavier ouvert). */
+form .bas{position:static}
+label{display:block;font-size:13px;color:var(--ink2);margin:14px 0 6px}
+input{width:100%;min-height:56px;background:var(--panel2);border:1px solid var(--line);border-radius:2px;padding:0 14px;font:inherit;font-size:17px;color:var(--ink)}
+input::placeholder{color:var(--ink2);opacity:1}
+input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-line);background:var(--panel)}
+input[aria-invalid="true"]{border-color:var(--stop-txt)}
+.avec-unite{display:flex;align-items:center;gap:10px}
+.avec-unite input{font-family:var(--mono);font-weight:500;font-size:19px;min-width:0}
+.avec-unite span{color:var(--ink2);font-size:13px;white-space:nowrap}
+.erreur{color:var(--stop-txt);font-weight:600;margin-top:12px;overflow-wrap:anywhere}
+</style>
+<script>
+"use strict";
+/* ---------- La « boîte » des données : tout reste dans l'appareil (localStorage) ---------- */
+const Boite = (() => {
+  const CLE = 'xperium-pointage';
+  const CLE_AVANT = 'xperium-pointage.precedent';   // copie de l'enregistrement précédent
+  const VERSION = 1;                                // version des données, pour les faire évoluer sans les casser
+  const neuve = () => ({ version: VERSION, reglages: { theme: 'clair' }, chantiers: [], pointages: [] });
+  let donnees = neuve();
+  let lisible = true;                               // false : on n'écrit plus, pour ne rien écraser
+
+  function lire() {
+    try {
+      const texte = localStorage.getItem(CLE);
+      if (texte === null) return donnees;
+      const d = JSON.parse(texte);
+      verifier(d);
+      donnees = d;
+    } catch (e) { lisible = false; }
+    return donnees;
+  }
+  /* Le même contrôle pour les données de l'appli et pour une sauvegarde qu'on veut récupérer. */
+  function verifier(d) {
+      if (!d || d.version !== VERSION || !d.reglages || !Array.isArray(d.chantiers) || !Array.isArray(d.pointages)) throw new Error('format inconnu');
+      if (!d.chantiers.every(c => c && typeof c.id === 'string' && typeof c.nom === 'string' && Number.isInteger(c.numero) && Number.isInteger(c.tarif))) throw new Error('chantier abîmé');
+      if (!pointagesValides(d)) throw new Error('pointage abîmé');
+  }
+  const brut = () => localStorage.getItem(CLE);
+  /* Avant de remplacer, ce qu'il y avait (même illisible) est recopié tel quel, et cette copie n'est jamais effacée. */
+  function garderCopie(texte) {
+    const base = CLE + '.avant-recuperation';
+    let cle = base, n = 1, deja;
+    while ((deja = localStorage.getItem(cle)) !== null) { if (deja === texte) return; cle = base + '.' + (++n); }
+    localStorage.setItem(cle, texte);
+  }
+  function remplacer(d, attendu) {
+    try {
+      const ancien = brut();
+      if (ancien !== attendu) return 'change';
+      if (ancien !== null) garderCopie(ancien);
+      localStorage.setItem(CLE, JSON.stringify(d));
+    } catch (e) { return 'plein'; }
+    donnees = d;
+    lisible = true;
+    return 'fait';
+  }
+  /* Un pointage : heures d'appui en millisecondes, tarif copié en centimes, « fin » à null tant qu'il est ouvert.
+     Un seul ouvert dans toute l'appli ; seule la dernière pause d'un pointage ouvert peut être ouverte. */
+  function pointagesValides(d) {
+    const heure = h => Number.isSafeInteger(h) && h >= 0;
+    const ids = new Set(d.chantiers.map(c => c.id));
+    let ouverts = 0;
+    return d.pointages.every(p => {
+      if (!p || typeof p.id !== 'string' || !ids.has(p.chantierId) || !Number.isInteger(p.tarif) || p.tarif <= 0) return false;
+      if (!heure(p.debut) || !(p.fin === null || heure(p.fin)) || !Array.isArray(p.pauses)) return false;
+      if (p.fin === null && ++ouverts > 1) return false;
+      if (p.note !== undefined && typeof p.note !== 'string') return false;
+      if (p.range && p.fin === null) return false;                       // on ne range jamais un pointage ouvert
+      return p.pauses.every((x, i) => x && heure(x.debut) && (heure(x.fin) || (x.fin === null && p.fin === null && i === p.pauses.length - 1)));
+    });
+  }
+  function ecrire() {
+    if (!lisible) return false;
+    try {
+      const ancien = localStorage.getItem(CLE);
+      if (ancien !== null) localStorage.setItem(CLE_AVANT, ancien);
+      localStorage.setItem(CLE, JSON.stringify(donnees));
+      return true;
+    } catch (e) { return false; }
+  }
+  /* Tout changement passe par ici : on relit d'abord (appli ouverte deux fois), et on annule si l'écriture échoue. */
+  function modifier(changement) {
+    lire();
+    if (!lisible) return false;
+    const avant = JSON.stringify(donnees);
+    changement(donnees);
+    if (ecrire()) return true;
+    donnees = JSON.parse(avant);
+    return false;
+  }
+  return { lire, modifier, verifier, brut, remplacer, get donnees() { return donnees; }, get lisible() { return lisible; } };
+})();
+
+/* Le thème est posé avant le premier affichage, pour éviter un éclair clair en mode sombre. */
+function appliquerTheme(theme) {
+  document.documentElement.classList.toggle('sombre', theme === 'sombre');
+  document.querySelector('meta[name="theme-color"]').content = theme === 'sombre' ? '#262B32' : '#EEF1F5';
+}
+appliquerTheme(Boite.lire().reglages.theme);
+</script>
+</head>
+<body>
+<div class="appli">
+  <header>
+    <h1><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L14 10M11 4l9 9M13 6l5-3 3 3-3 5M4 4l4 1 1 4M8 9l12 11"/></svg>Xperium Pointage</h1>
+    <div class="theme" role="group" aria-label="Thème" hidden>
+      <button type="button" data-theme="clair"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h8v8H8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span class="mot">Clair</span></button>
+      <button type="button" data-theme="sombre"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><span class="mot">Sombre</span></button>
+    </div>
+    <button type="button" class="petit" id="aller-exporter" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 14v7h16v-7"/></svg>Exporter</button>
+  </header>
+
+  <main>
+    <p class="alerte" id="alerte" role="alert" hidden></p>
+
+    <div class="bandeau" id="bandeau" role="status" hidden>
+      <p><b>Ton pointage tourne encore&nbsp;:</b> <span id="bandeau-texte"></span></p>
+      <button type="button" class="btn" id="b-corriger">J'ai fini plus tôt</button>
+      <button type="button" class="btn" id="b-terminer"></button>
+      <div><button type="button" class="lien" id="b-plus-tard">Je travaille encore</button></div>
+    </div>
+
+    <!-- Écran « Mes chantiers » (écrans 01 et 10 des maquettes) -->
+    <section id="vue-liste" hidden>
+      <h2>Mes chantiers</h2>
+      <p class="info" id="resume"></p>
+      <ul class="dossiers" id="dossiers"></ul>
+      <div class="vide" id="vide">
+        <div class="cadre"><svg width="52" height="52" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6l2 3h10v11H3z"/></svg></div>
+        <h3>Aucun chantier</h3>
+        <p>Crée ton premier chantier, puis appuie sur Démarrer quand tu commences.</p>
+      </div>
+      <div class="bas">
+        <button type="button" class="btn bleu" id="nouveau"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Nouveau chantier</button>
+        <button type="button" class="btn sec" id="restaurer" data-recuperer><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></svg>Récupérer mes heures</button>
+      </div>
+    </section>
+
+    <!-- Écran d'un chantier (écrans 02, 03 et 04) -->
+    <section id="vue-chantier" hidden>
+      <div class="ligne-haut">
+        <button type="button" class="retour" data-retour><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>Mes chantiers</button>
+        <button type="button" class="petit" id="modifier"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg>Modifier</button>
+      </div>
+      <h2 class="titre-ecran" id="chantier-titre"></h2>
+      <p class="info" id="chantier-tarif"></p>
+      <p class="alerte" id="avert-heure" role="alert" hidden>L'heure du téléphone a reculé pendant un pointage. Remets le téléphone à l'heure, puis vérifie les heures de ce pointage.</p>
+      <div class="chrono-bloc"><div class="chrono" id="chrono" role="timer">00:00:00</div><span class="etat" id="etat"><i></i><span id="etat-texte">À l'arrêt</span></span></div>
+      <dl class="cases" id="cases">
+        <div><dt id="case-jour-titre">Aujourd'hui</dt><dd id="case-jour"></dd></div>
+        <div><dt>Pause</dt><dd id="case-pause"></dd></div>
+        <div><dt>Tarif / h</dt><dd id="case-tarif"></dd></div>
+      </dl>
+      <div id="bloc-pointages">
+        <h3 class="sect">Pointages de ce chantier</h3>
+        <button type="button" class="btn sec" id="ajouter-oubli">Ajouter un pointage oublié</button>
+        <div class="tab" id="nb-pointages">Aucun pointage pour l'instant.</div>
+        <div class="liste-p" id="liste-pointages" hidden>
+          <table aria-label="Pointages de ce chantier">
+            <tbody id="lignes"></tbody>
+            <tfoot><tr><td class="date">Total</td><td class="temps" id="total-duree"></td><td id="total-montant"></td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+      <button type="button" class="lien" id="voir-ecartes" aria-expanded="false" hidden></button>
+      <div id="ecartes" hidden></div>
+      <div class="bas">
+        <button type="button" class="btn vert" id="demarrer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></svg>Démarrer</button>
+        <button type="button" class="btn jaune" id="pause"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor" stroke="none"/></svg>Pause</button>
+        <button type="button" class="btn vert" id="reprendre"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></svg>Reprendre</button>
+        <button type="button" class="btn rouge" id="terminer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor" stroke="none"/></svg>Terminer</button>
+      </div>
+    </section>
+
+    <!-- Détail et correction d'un pointage (écran 06) -->
+    <section id="vue-detail" hidden>
+      <div class="ligne-haut"><button type="button" class="retour" data-retour><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg><span id="detail-retour"></span></button></div>
+      <h2 class="titre-ecran" id="detail-titre"></h2>
+      <p class="info" id="c-mention" hidden></p>
+      <p id="detail-aide" hidden>Choisis l'heure à laquelle tu as fini, puis Enregistrer.</p>
+      <form id="correction" novalidate autocomplete="off">
+        <div class="deux">
+          <div><label for="c-debut">Début</label><input type="time" id="c-debut"></div>
+          <div id="c-bloc-fin"><label for="c-fin">Fin</label><input type="time" id="c-fin"></div>
+          <div id="c-bloc-ouvert"><label>Fin</label><div class="fixe" id="c-etat"></div></div>
+        </div>
+        <div id="c-bloc-jour"><label for="c-jour">Jour de fin</label><select id="c-jour"></select></div>
+        <label for="c-pause-h" id="c-pause-titre">Pause (au total)</label>
+        <div class="deux">
+          <div class="avec-unite"><input id="c-pause-h" inputmode="numeric" maxlength="3" enterkeyhint="next" aria-label="Pause, heures"><span>h</span></div>
+          <div class="avec-unite"><input id="c-pause-min" inputmode="numeric" maxlength="2" enterkeyhint="done" aria-label="Pause, minutes"><span>min</span></div>
+        </div>
+        <label for="c-note">Note</label>
+        <textarea id="c-note" maxlength="200" placeholder="Ex.&nbsp;: pose des meubles bas"></textarea>
+        <dl class="cases">
+          <div><dt>Durée</dt><dd id="c-duree"></dd></div>
+          <div><dt>Montant</dt><dd id="c-montant"></dd></div>
+          <div><dt>Tarif / h</dt><dd id="c-tarif"></dd></div>
+        </dl>
+        <p class="erreur" id="c-erreur" role="alert" hidden></p>
+        <div class="bas">
+          <button type="submit" class="btn bleu" id="c-valider">Enregistrer</button>
+          <button type="button" class="btn sec" data-retour>Annuler</button>
+          <button type="button" class="lien" id="c-ranger">Retirer ce pointage</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Ajouter un pointage oublié -->
+    <section id="vue-oublie" hidden>
+      <div class="ligne-haut"><button type="button" class="retour" data-retour><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg><span id="o-retour"></span></button></div>
+      <h2 class="titre-ecran">Ajouter un pointage oublié</h2>
+      <form id="oubli" novalidate autocomplete="off">
+        <div id="o-bloc-jour"><label for="o-jour">Jour</label><input type="date" id="o-jour"></div>
+        <div class="deux">
+          <div><label for="o-debut">Début</label><input type="time" id="o-debut"></div>
+          <div><label for="o-fin">Fin</label><input type="time" id="o-fin"></div>
+        </div>
+        <h3 class="sect" id="o-pause-titre">Pause (facultative)</h3>
+        <div class="deux">
+          <div><label for="o-pause-debut">Début de la pause</label><input type="time" id="o-pause-debut"></div>
+          <div><label for="o-pause-fin">Fin de la pause</label><input type="time" id="o-pause-fin"></div>
+        </div>
+        <label for="o-note">Note</label>
+        <textarea id="o-note" maxlength="200" placeholder="Ex.&nbsp;: pose des meubles bas"></textarea>
+        <p class="erreur" id="o-erreur" role="alert" hidden></p>
+        <div class="bas">
+          <button type="submit" class="btn bleu" id="o-valider">Enregistrer</button>
+          <button type="button" class="btn sec" data-retour>Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Exporter et sauvegarder (écran 07) -->
+    <section id="vue-exporter" hidden>
+      <div class="ligne-haut"><button type="button" class="retour" data-retour><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg><span id="x-retour"></span></button></div>
+      <h2 class="titre-ecran">Exporter et sauvegarder</h2>
+      <label id="x-quoi-titre">Quoi&nbsp;?</label>
+      <div class="choix" role="group" aria-labelledby="x-quoi-titre">
+        <button type="button" data-quoi="chantier">Ce chantier<small id="x-nom-chantier"></small></button>
+        <button type="button" data-quoi="mois">Tout le mois<small id="x-nom-mois"></small></button>
+      </div>
+      <div id="x-bloc-chantier"><label for="x-chantier">Chantier</label><select id="x-chantier"></select></div>
+      <div id="x-bloc-mois"><label for="x-mois">Mois</label><select id="x-mois"></select></div>
+      <p class="resume-x" id="x-resume"></p>
+      <p class="info" id="x-encours"></p>
+      <label id="x-forme-titre">Sous quelle forme&nbsp;?</label>
+      <div class="choix" role="group" aria-labelledby="x-forme-titre">
+        <button type="button" data-forme="pdf">PDF<small>à lire ou envoyer</small></button>
+        <button type="button" data-forme="csv">Excel<small>pour compter</small></button>
+      </div>
+      <button type="button" class="btn bleu" id="x-exporter"></button>
+      <p class="info" id="x-message" role="status"></p>
+      <h3 class="sect">Rappel de 19 h</h3>
+      <button type="button" class="btn sec" id="x-rappel">Ajouter le rappel à mon agenda</button>
+      <p class="info">Ton agenda te le rappellera du lundi au samedi à 19&nbsp;h, même si l'appli est fermée. Pour l'arrêter, supprime le rappel «&nbsp;Pointage&nbsp;: as-tu terminé ta journée&nbsp;?&nbsp;» dans ton agenda.</p>
+      <p class="info" id="x-rappel-message" role="status"></p>
+      <h3 class="sect">Mes heures</h3>
+      <button type="button" class="btn sec" id="x-sauver">Sauvegarder</button>
+      <p class="info">Un fichier avec tous tes chantiers et toutes tes heures, à garder où tu veux.</p>
+      <button type="button" class="btn sec" data-recuperer>Récupérer mes heures</button>
+    </section>
+
+    <!-- Nouveau chantier et modification (écran 05) -->
+    <section id="vue-formulaire" hidden>
+      <div class="ligne-haut"><button type="button" class="retour" data-retour><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg><span id="form-retour">Mes chantiers</span></button></div>
+      <h2 class="titre-ecran" id="form-titre"></h2>
+      <form id="formulaire" novalidate autocomplete="off">
+        <label for="champ-nom">Nom du chantier</label>
+        <input id="champ-nom" maxlength="80" placeholder="Ex.&nbsp;: Rénovation cuisine" enterkeyhint="next">
+        <label for="champ-lieu">Lieu (facultatif)</label>
+        <input id="champ-lieu" maxlength="60" placeholder="Ex.&nbsp;: Dinant" enterkeyhint="next">
+        <label for="champ-tarif">Tarif horaire</label>
+        <div class="avec-unite"><input id="champ-tarif" inputmode="decimal" maxlength="12" enterkeyhint="done"><span>€ par heure</span></div>
+        <p class="erreur" id="erreur" role="alert" hidden></p>
+        <div class="bas">
+          <button type="submit" class="btn bleu" id="valider"></button>
+          <button type="button" class="btn sec" data-retour>Annuler</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<dialog id="fenetre" aria-labelledby="fenetre-titre" tabindex="-1">
+  <h3 id="fenetre-titre"></h3>
+  <div class="ligne2"><b id="fenetre-fin"></b><span id="fenetre-fin-chiffres"></span></div>
+  <div class="ligne2" id="fenetre-debut-ligne"><b id="fenetre-debut"></b><span id="fenetre-debut-heure"></span></div>
+  <p class="info" id="fenetre-texte" hidden></p>
+  <button type="button" class="btn" id="fenetre-oui"></button>
+  <button type="button" class="btn sec" id="fenetre-non"></button>
+</dialog>
+<input type="file" id="fichier" accept=".json,application/json" hidden>
+
+<template id="modele-ligne">
+  <tr><td class="date"></td><td class="temps"><svg width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="Heure à vérifier"><path d="M12 4l10 17H2zM12 10v5M12 17.500v1"/></svg><span class="averif">à vérifier</span><span class="duree"></span> <span class="marque" hidden></span><span class="corrige" hidden></span></td><td class="somme"></td><td class="fleche"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></td><td class="note" hidden></td><td><button type="button" class="ouvrir"></button></td></tr>
+</template>
+
+<template id="modele-carte">
+  <li><button type="button" class="carte">
+    <span class="nom-carte"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6l2 3h10v11H3z"/></svg><span class="titre"></span></span>
+    <span class="bas-carte"><span class="chiffres"></span><span class="badge" hidden><i></i><span></span></span></span>
+  </button></li>
+</template>
+
+<script src="export.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const alerte = $('alerte');
+function prevenir(message) { alerte.textContent = message; alerte.hidden = false; }
+const MESSAGE_ILLISIBLE = "Tes heures sont toujours là, mais l'appli n'arrive pas à les lire. Ne crée rien pour l'instant\u00A0: l'appli n'y touche pas, pour ne rien perdre. Si tu as une sauvegarde, appuie sur « Récupérer mes heures ».";
+const MESSAGE_ECRITURE = "Impossible d'enregistrer\u00A0: la mémoire de l'appareil est pleine ou bloquée. Rien n'a été changé. Libère de la place, puis réessaie.";
+const MESSAGE_CHANGE_AILLEURS = "Ce chantier vient d'être changé ailleurs. Rouvre-le pour voir la dernière version.";
+
+/* ---------- Écriture à la belge ---------- */
+const TARIF_PROPOSE = 2000;   // en centimes : 20,00 €
+const ESP = '\u00A0';        // espace qui ne se coupe pas
+const nombre = centimes => String(Math.floor(centimes / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ESP) + ',' + String(centimes % 100).padStart(2, '0');
+const euros = centimes => nombre(centimes) + ESP + '€';
+const duree = minutes => Math.floor(minutes / 60) + ESP + 'h' + ESP + String(minutes % 60).padStart(2, '0');
+const titre = c => String(c.numero).padStart(2, '0') + ' · ' + c.nom + (c.lieu ? ' — ' + c.lieu : '');
+
+/* « 22,50 », « 22.50 » ou « 20 » → centimes ; tout le reste → null. */
+function lireTarif(texte) {
+  const m = /^(\d{1,4})(?:[.,](\d{1,2}))?$/.exec(texte.replace(/[\s€]/g, ''));
+  if (!m) return null;
+  const centimes = Number(m[1]) * 100 + Number((m[2] || '').padEnd(2, '0'));
+  return centimes > 0 ? centimes : null;
+}
+
+/* ---------- Temps et argent ----------
+   On ne garde que l'heure de chaque appui : rien ne « compte » en arrière-plan.
+   Tout calcul se fait sur des heures sans les secondes, comme elles s'affichent : fin − début − pause = durée. */
+const alaMinute = h => Math.floor(h / 60000) * 60000;
+const auMinute = p => ({ ...p, debut: alaMinute(p.debut), fin: p.fin === null ? null : alaMinute(p.fin),
+  pauses: p.pauses.map(x => ({ debut: alaMinute(x.debut), fin: x.fin === null ? null : alaMinute(x.fin) })) });
+const enPause = p => p.fin === null && p.pauses.length > 0 && p.pauses[p.pauses.length - 1].fin === null;
+const ouvert = () => Boite.donnees.pointages.find(p => p.fin === null);
+/* Temps travaillé en millisecondes : les morceaux entre les pauses. Un morceau négatif (heure reculée) compte 0. */
+function travaille(p, maintenant) {
+  let total = 0, depuis = p.debut;
+  for (const x of p.pauses) {
+    total += Math.max(0, x.debut - depuis);
+    if (x.fin === null) return total;
+    depuis = x.fin;
+  }
+  return total + Math.max(0, (p.fin === null ? maintenant : p.fin) - depuis);
+}
+function tempsDePause(p, maintenant) {
+  const q = auMinute(p), t = alaMinute(maintenant);
+  return q.pauses.reduce((somme, x) => somme + Math.max(0, (x.fin !== null ? x.fin : q.fin !== null ? q.fin : t) - x.debut), 0);
+}
+/* Les heures d'un pointage doivent se suivre ; sinon l'heure du téléphone a reculé. */
+function heureReculee(p, maintenant) {
+  const suite = [p.debut];
+  p.pauses.forEach(x => { suite.push(x.debut); if (x.fin !== null) suite.push(x.fin); });
+  suite.push(p.fin === null ? maintenant : p.fin);
+  return suite.some((h, i) => i > 0 && h < suite[i - 1]);
+}
+const minutes = millisecondes => Math.floor(millisecondes / 60000);
+/* Les minutes qui comptent (le chrono, lui, montre les secondes en direct avec « travaille »). */
+const minutesTravaillees = (p, maintenant) => minutes(travaille(auMinute(p), alaMinute(maintenant)));
+/* Montant en centimes, en nombres entiers : le demi-centime monte. */
+const montant = (min, tarif) => Math.floor((min * tarif * 2 + 60) / 120);
+/* Un total : les minutes sont additionnées par tarif, et le montant n'est arrondi qu'à la fin (un arrondi par tarif).
+   Il peut donc différer d'un ou deux centimes de la somme des lignes. */
+function somme(pointages, maintenant) {
+  const parTarif = new Map();
+  pointages.forEach(p => parTarif.set(p.tarif, (parTarif.get(p.tarif) || 0) + minutesTravaillees(p, maintenant)));
+  let min = 0, centimes = 0;
+  parTarif.forEach((m, tarif) => { min += m; centimes += montant(m, tarif); });
+  return { min, centimes };
+}
+/* Les mentions d'un pointage : « ajouté après coup », « corrigé ». */
+const mentions = p => [p.ajoute && 'ajouté après coup', p.corrige && 'corrigé'].filter(Boolean).join(', ');
+const chiffresDe = s => duree(s.min) + ' · ' + euros(s.centimes);
+const deux = n => String(n).padStart(2, '0');
+const chronoDe = ms => { const s = Math.floor(ms / 1000); return deux(Math.floor(s / 3600)) + ':' + deux(Math.floor(s / 60) % 60) + ':' + deux(s % 60); };
+const heureDe = h => { const d = new Date(h); return deux(d.getHours()) + ':' + deux(d.getMinutes()); };
+const memeJour = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+const memeMois = (a, b) => { const x = new Date(a), y = new Date(b); return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth(); };
+const numeroDe = c => deux(c.numero);
+const jourDe = h => { const d = new Date(h); return deux(d.getDate()) + '/' + deux(d.getMonth() + 1); };
+const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const jourAvecNom = h => JOURS[new Date(h).getDay()] + ' ' + jourDe(h);
+const dateDe = h => jourDe(h) + '/' + new Date(h).getFullYear();
+const jourAn = h => new Date(h).getFullYear() === new Date(Date.now()).getFullYear() ? jourDe(h) : dateDe(h);
+/* Dans la liste, l'année peut passer à la ligne : la colonne des dates reste étroite. */
+function ecrireJour(element, h) {
+  const court = JOURS[new Date(h).getDay()] + ' ' + jourDe(h);
+  element.textContent = court;
+  if (jourAn(h) !== jourDe(h)) element.append(document.createElement('wbr'), '/' + new Date(h).getFullYear());
+}
+/* « depuis 08:00 » aujourd'hui, « depuis le 10/12 à 08:00 » si c'est un autre jour (pointage oublié). */
+const depuis = (h, maintenant) => memeJour(h, maintenant) ? 'depuis ' + heureDe(h) : 'depuis le ' + jourAn(h) + ' à ' + heureDe(h);
+const debutEtat = p => enPause(p) ? p.pauses[p.pauses.length - 1].debut : p.debut;
+/* Sur la carte : court le jour même, avec la date sinon. */
+function texteBadge(p, maintenant) {
+  const mot = enPause(p) ? 'En pause' : 'En cours';
+  return memeJour(debutEtat(p), maintenant) ? mot : mot + ' ' + depuis(debutEtat(p), maintenant);
+}
+
+/* ---------- Thème ---------- */
+const boutonsTheme = document.querySelectorAll('.theme button');
+function cocher(theme) { boutonsTheme.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === theme))); }
+boutonsTheme.forEach(bouton => bouton.addEventListener('click', () => {
+  const theme = bouton.dataset.theme;
+  appliquerTheme(theme);
+  cocher(theme);
+  if (Boite.lisible && !Boite.modifier(d => { d.reglages.theme = theme; })) prevenir(MESSAGE_ECRITURE);
+}));
+
+/* ---------- Les écrans et le bouton Retour ----------
+   Adresses : #/ (liste), #/nouveau, #/chantier/ID, #/modifier/ID, #/pointage/ID (ou #/pointage/ID/fin), #/exporter (ou #/exporter/ID), #/oublie/ID.
+   « profondeur » compte les écrans ouverts, pour que Retour revienne toujours en arrière. */
+let formulaireDe = null;      // chantier en cours de modification (null = nouveau)
+let formulaireOrigine = '';   // ce chantier tel qu'il était à l'ouverture de la saisie
+let envoiFait = false;        // évite deux créations par un double appui
+let majEnAttente = false;     // nouvelle version arrivée pendant une saisie
+const profondeur = () => (history.state && history.state.profondeur) || 0;
+function aller(adresse) { history.pushState({ profondeur: profondeur() + 1 }, '', adresse); afficher(); }
+let retourEnCours = false;
+let appuiDeDepart = null;     // l'appui qui vient de changer les boutons sous le doigt
+/* Le 2e appui d'un double appui tombe sur les boutons d'après, au même endroit : on l'ignore. */
+const noterAppui = e => { if (e.detail) appuiDeDepart = { quand: e.timeStamp, x: e.clientX, y: e.clientY }; };
+addEventListener('click', e => {
+  const a = appuiDeDepart;
+  appuiDeDepart = null;       // seul l'appui qui suit tout de suite est concerné
+  if (a && e.detail && e.timeStamp - a.quand < 300 && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 30) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+function retour() {
+  if (retourEnCours) return;
+  if (profondeur() > 0) { retourEnCours = true; history.back(); }
+  else { history.replaceState({ profondeur: 0 }, '', '#/'); afficher(); }
+}
+const trouver = id => Boite.donnees.chantiers.find(c => c.id === id);
+
+function afficher() {
+  const [, vue = '', id = '', suite = ''] = location.hash.split('/');
+  const chantier = trouver(id);
+  const formulaire = Boite.lisible && (vue === 'nouveau' || (vue === 'modifier' && chantier));
+  const fiche = Boite.lisible && vue === 'chantier' && chantier;
+  const detail = Boite.lisible && vue === 'pointage' && Boite.donnees.pointages.find(p => p.id === id && !p.range);
+  const exporter = Boite.lisible && vue === 'exporter';
+  const oublie = Boite.lisible && vue === 'oublie' && chantier;
+  if (majEnAttente && !formulaire && !detail && !oublie) { location.reload(); return; }
+  $('vue-liste').hidden = !!(formulaire || fiche || detail || exporter || oublie);
+  $('vue-oublie').hidden = !oublie;
+  $('vue-exporter').hidden = !exporter;
+  document.querySelector('.theme').hidden = !exporter;
+  $('aller-exporter').hidden = !Boite.lisible || !!(formulaire || detail || exporter || oublie);
+  $('vue-detail').hidden = !detail;
+  $('vue-chantier').hidden = !fiche;
+  $('vue-formulaire').hidden = !formulaire;
+  if (Boite.lisible) alerte.hidden = true;
+  if (formulaire) remplirFormulaire(vue === 'modifier' ? chantier : null);
+  else if (fiche) remplirChantier(chantier);
+  else if (detail) remplirDetail(detail, suite === 'fin');
+  else if (exporter) remplirExporter(trouver(id));
+  else if (oublie) remplirOubli(chantier);
+  else remplirListe();
+  majBandeau();
+  placerBoutons();
+  scrollTo(0, 0);
+}
+
+function remplirListe() {
+  fermerFenetre();
+  const liste = $('dossiers');
+  liste.textContent = '';
+  const chantiers = Boite.donnees.chantiers;
+  if (!Boite.lisible) {             // ne jamais laisser croire qu'il n'y a rien
+    prevenir(MESSAGE_ILLISIBLE);
+    $('resume').hidden = $('vide').hidden = true;
+    $('nouveau').disabled = true;
+    $('restaurer').hidden = false;
+    return;
+  }
+  const n = chantiers.length;
+  const maintenant = Date.now();
+  $('resume').textContent = texteResume(maintenant);
+  $('vide').hidden = n > 0;
+  $('restaurer').hidden = n > 0;
+  chantiers.forEach(c => {
+    const ligne = $('modele-carte').content.firstElementChild.cloneNode(true);
+    ligne.querySelector('.titre').textContent = titre(c);     // textContent : le texte saisi n'est jamais lu comme du code
+    ligne.querySelector('.chiffres').textContent = chiffresDe(somme(pointagesDe(c.id), maintenant));
+    const p = ouvert();
+    if (p && p.chantierId === c.id) {
+      const pause = enPause(p), badge = ligne.querySelector('.badge');
+      ligne.querySelector('button').classList.add(pause ? 'pause' : 'cours');
+      badge.classList.add(pause ? 'stoppe' : 'cours');
+      badge.lastElementChild.textContent = texteBadge(p, maintenant);
+      badge.hidden = false;
+    }
+    ligne.querySelector('button').addEventListener('click', e => { noterAppui(e); aller('#/chantier/' + c.id); });
+    liste.appendChild(ligne);
+  });
+}
+
+const pointagesDe = id => Boite.donnees.pointages.filter(p => p.chantierId === id && !p.range);
+function texteResume(maintenant) {
+  const n = Boite.donnees.chantiers.length;
+  if (n === 0) return "Aucun chantier pour l'instant";
+  return (n === 1 ? '1 chantier' : n + ' chantiers') + ' · Ce mois-ci' + ESP + ': ' + chiffresDe(somme(Boite.donnees.pointages.filter(p => !p.range && memeMois(p.debut, maintenant)), maintenant));
+}
+
+let chantierAffiche = null;
+
+/* Une ligne par pointage : celui qui est ouvert en haut, puis du plus récent au plus ancien (date du début). */
+function remplirPointages(id) {
+  const corps = $('lignes');
+  corps.textContent = '';
+  const siens = pointagesDe(id).sort((a, b) => (b.fin === null) - (a.fin === null) || b.debut - a.debut);
+  siens.forEach(p => {
+    const ligne = $('modele-ligne').content.firstElementChild.cloneNode(true);
+    ligne.dataset.id = p.id;
+    ecrireJour(ligne.querySelector('.date'), p.debut);
+    const mention = ligne.querySelector('.corrige');
+    mention.textContent = mentions(p);
+    mention.hidden = !mention.textContent;
+    const note = ligne.querySelector('.note');
+    note.textContent = (p.note || '').replace(/\s+/g, ' ');
+    note.hidden = !p.note;
+    const ouvrir = ligne.querySelector('.ouvrir');
+    ouvrir.setAttribute('aria-label', 'Voir le pointage du ' + jourAn(p.debut));
+    ouvrir.addEventListener('click', e => { noterAppui(e); aller('#/pointage/' + p.id); });
+    if (p.fin === null) {
+      const marque = ligne.querySelector('.marque');
+      marque.textContent = enPause(p) ? 'en pause' : 'en cours';
+      marque.classList.toggle('stoppe', enPause(p));
+      marque.hidden = false;
+    }
+    corps.appendChild(ligne);
+    chiffrerLigne(ligne, p, Date.now());
+  });
+  $('nb-pointages').hidden = siens.length > 0;
+  $('liste-pointages').hidden = siens.length === 0;
+  remplirEcartes(id);
+}
+let ecartesOuverts = null;      // identifiant du chantier dont la liste « rangés à part » est dépliée
+function remplirEcartes(id) {
+  const ecartes = Boite.donnees.pointages.filter(p => p.chantierId === id && p.range).sort((a, b) => b.debut - a.debut);
+  const ouvert = ecartesOuverts === id && ecartes.length > 0;
+  $('voir-ecartes').hidden = ecartes.length === 0;
+  $('voir-ecartes').textContent = 'Pointages retirés (' + ecartes.length + ')';
+  $('voir-ecartes').setAttribute('aria-expanded', String(ouvert));
+  $('voir-ecartes').onclick = () => { ecartesOuverts = ouvert ? null : id; remplirEcartes(id); };
+  const liste = $('ecartes');
+  liste.textContent = '';
+  liste.hidden = !ouvert;
+  ecartes.forEach(p => {
+    const ligne = document.createElement('div'), texte = document.createElement('span'), bouton = document.createElement('button');
+    ligne.className = 'ecarte';
+    texte.textContent = JOURS[new Date(p.debut).getDay()] + ' ' + jourAn(p.debut) + ' · ' + chiffresDe(somme([p], Date.now()));
+    bouton.type = 'button';
+    bouton.className = 'petit';
+    bouton.textContent = 'Remettre';
+    bouton.addEventListener('click', e => {
+      noterAppui(e);
+      if (!relire()) return;
+      const q = Boite.donnees.pointages.find(x => x.id === p.id);
+      if (!q || !q.range) return afficher();
+      const remettre = () => enregistrer(d => { d.pointages.find(x => x.id === p.id).range = false; });
+      const autre = chevauche(q.id, q.debut, q.fin, Date.now());
+      if (autre) return questionChevauchement(autre, 'Non, je le laisse retiré', 'Remettre quand même', remettre);
+      remettre();
+    });
+    ligne.append(texte, bouton);
+    liste.appendChild(ligne);
+  });
+}
+function chiffrerLigne(ligne, p, maintenant) {
+  const s = somme([p], maintenant);
+  ecrireSi(ligne.querySelector('.duree'), duree(s.min));
+  ecrireSi(ligne.querySelector('.somme'), euros(s.centimes));
+  ligne.querySelector('svg').style.display = ligne.querySelector('.averif').style.display = heureReculee(p, maintenant) ? '' : 'none';
+}
+
+function remplirChantier(c) {
+  fermerFenetre();
+  chantierAffiche = c.id;
+  const p = ouvert(), ici = p && p.chantierId === c.id ? p : null;
+  const pause = !!ici && enPause(ici);
+  $('chantier-titre').textContent = titre(c);
+  $('chantier-tarif').textContent = 'Tarif' + ESP + ': ' + euros(c.tarif) + ' par heure';
+  $('chantier-tarif').hidden = !!ici;
+  $('modifier').onclick = () => aller('#/modifier/' + c.id);
+  $('ajouter-oubli').onclick = e => { noterAppui(e); aller('#/oublie/' + c.id); };
+  $('demarrer').hidden = !!ici;
+  $('pause').hidden = !ici || pause;
+  $('reprendre').hidden = !pause;
+  $('terminer').hidden = !ici;
+  $('cases').hidden = !ici;
+  remplirPointages(c.id);
+  $('chrono').className = 'chrono' + (ici && !pause ? ' marche' : '');
+  $('etat').className = 'etat' + (!ici ? '' : pause ? ' stoppe' : ' cours');
+  battre();
+}
+
+/* ---------- Le bandeau de 19 h ----------
+   Un pointage commencé avant 19:00 et encore ouvert après, ou commencé un autre jour. Ni son, ni notification. */
+let bandeauCache = false;   // « Je travaille encore » : jusqu'au prochain retour dans l'appli
+function majBandeau() {
+  const maintenant = Date.now();
+  const p = Boite.lisible ? ouvert() : null;
+  const montrer = !!p && !bandeauCache && (!$('vue-liste').hidden || !$('vue-chantier').hidden)
+    && (!memeJour(p.debut, maintenant) || (new Date(p.debut).getHours() < 19 && new Date(maintenant).getHours() >= 19));
+  $('bandeau').hidden = !montrer;
+  if (!montrer) return;
+  const c = trouver(p.chantierId);
+  ecrireSi($('b-terminer'), 'Terminer à ' + heureDe(maintenant));
+  ecrireSi($('bandeau-texte'), numeroDe(c) + ' · ' + c.nom + ', ' + depuis(p.debut, maintenant) + ' (' + duree(minutesTravaillees(p, maintenant)) + (enPause(p) ? ', en pause' : '') + ').');
+}
+function terminerDepuisBandeau(plusTot) {
+  if (!relire()) return;
+  const p = ouvert();
+  if (!p) return afficher();
+  if (plusTot) return aller('#/pointage/' + p.id + '/fin');   // rien n'est terminé avant « Enregistrer »
+  ouvrirFenetre('terminer', p);
+}
+$('b-terminer').addEventListener('click', e => { noterAppui(e); terminerDepuisBandeau(false); });
+$('b-corriger').addEventListener('click', e => { noterAppui(e); terminerDepuisBandeau(true); });
+$('b-plus-tard').addEventListener('click', e => { noterAppui(e); bandeauCache = true; majBandeau(); placerBoutons(); });
+
+/* Les boutons restent collés en bas seulement s'ils ne cachent rien d'important :
+   jamais le chrono, et sur un écran étroit rien du tout. */
+function placerBoutons() {
+  const vue = $('vue-chantier');
+  if (vue.hidden) return;
+  vue.classList.remove('serre');
+  const chrono = vue.querySelector('.chrono-bloc').getBoundingClientRect().bottom + scrollY;
+  const cache = chrono > innerHeight - vue.querySelector('.bas').offsetHeight;
+  vue.classList.toggle('serre', cache || (innerWidth < 360 && document.documentElement.scrollHeight > innerHeight));
+}
+addEventListener('resize', placerBoutons);
+
+/* Met à jour ce qui bouge avec le temps. */
+const ecrireSi = (element, texte) => { if (element.textContent !== texte) element.textContent = texte; };
+function battre() {
+  majBandeau();
+  placerBoutons();
+  if (fenetre.open) return remplirFenetre();
+  if (!$('vue-detail').hidden) return apercu();
+  const maintenant = Date.now();
+  if (!$('vue-liste').hidden) {           // liste restée ouverte à minuit : le badge prend la date
+    const enCours = ouvert(), badge = document.querySelector('.carte .badge:not([hidden])');
+    if (enCours && badge) {
+      ecrireSi(badge.lastElementChild, texteBadge(enCours, maintenant));
+      ecrireSi(badge.previousElementSibling, chiffresDe(somme(pointagesDe(enCours.chantierId), maintenant)));
+    }
+    ecrireSi($('resume'), texteResume(maintenant));
+  }
+  if ($('vue-chantier').hidden) return;
+  const p = ouvert(), ici = p && p.chantierId === chantierAffiche ? p : null;
+  const siens = pointagesDe(chantierAffiche);
+  const total = somme(siens, maintenant);
+  ecrireSi($('total-duree'), duree(total.min));
+  ecrireSi($('total-montant'), euros(total.centimes));
+  const ligneOuverte = ici && $('lignes').firstElementChild;
+  if (ligneOuverte && ligneOuverte.dataset.id === ici.id) chiffrerLigne(ligneOuverte, ici, maintenant);
+  $('avert-heure').hidden = !siens.some(x => heureReculee(x, maintenant));
+  ecrireSi($('chrono'), chronoDe(ici ? travaille(ici, maintenant) : 0));
+  ecrireSi($('etat-texte'), !ici ? "À l'arrêt" : (enPause(ici) ? 'En pause ' : 'En cours ') + depuis(debutEtat(ici), maintenant));
+  if (!ici) return;
+  /* Commencé un autre jour : la case montre CE pointage ; sinon tout ce qui a commencé aujourd'hui ici. */
+  const ceJour = memeJour(ici.debut, maintenant);
+  ecrireSi($('case-jour-titre'), ceJour ? "Aujourd'hui" : 'Depuis le ' + jourAn(ici.debut));
+  ecrireSi($('case-jour'), euros(somme(ceJour ? siens.filter(x => memeJour(x.debut, maintenant)) : [ici], maintenant).centimes));
+  ecrireSi($('case-pause'), duree(minutes(tempsDePause(ici, maintenant))));
+  ecrireSi($('case-tarif'), euros(ici.tarif));
+}
+setInterval(() => { if (document.visibilityState === 'visible') battre(); }, 250);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { bandeauCache = false; battre(); } });
+
+/* ---------- Démarrer, Pause, Reprendre, Terminer ----------
+   Chaque appui relit les données, vérifie que l'état est toujours celui qu'on voit, écrit, puis change l'écran. */
+const nouveauPointage = (c, maintenant) => ({ id: maintenant.toString(36) + Math.random().toString(36).slice(2, 6), chantierId: c.id, tarif: c.tarif, debut: maintenant, pauses: [], fin: null, note: '', corrige: false });
+function terminerDans(p, maintenant) {
+  if (enPause(p)) p.pauses[p.pauses.length - 1].fin = maintenant;
+  p.fin = maintenant;
+}
+function enregistrer(changement) {
+  const ok = Boite.modifier(changement);
+  afficher();
+  if (!ok) { prevenir(Boite.lisible ? MESSAGE_ECRITURE : MESSAGE_ILLISIBLE); scrollTo(0, 0); }
+}
+/* L'état a-t-il changé ailleurs depuis l'affichage ? Alors on n'écrit rien, on montre le nouvel état. */
+function relire() {
+  Boite.lire();
+  if (Boite.lisible) return true;
+  afficher();
+  return false;
+}
+
+function demarrer() {
+  if (!relire()) return;
+  const c = trouver(chantierAffiche), p = ouvert();
+  if (!c || (p && p.chantierId === c.id)) return afficher();
+  if (p) return ouvrirFenetre('changer', p, c);
+  enregistrer(d => { d.pointages.push(nouveauPointage(c, Date.now())); });
+}
+function mettreEnPause() {
+  if (!relire()) return;
+  const p = ouvert();
+  if (!p || p.chantierId !== chantierAffiche || enPause(p)) return afficher();
+  enregistrer(d => { d.pointages.find(x => x.id === p.id).pauses.push({ debut: Date.now(), fin: null }); });
+}
+function reprendre() {
+  if (!relire()) return;
+  const p = ouvert();
+  if (!p || p.chantierId !== chantierAffiche || !enPause(p)) return afficher();
+  enregistrer(d => { const x = d.pointages.find(y => y.id === p.id); x.pauses[x.pauses.length - 1].fin = Date.now(); });
+}
+function terminer() {
+  if (!relire()) return;
+  const p = ouvert();
+  if (!p || p.chantierId !== chantierAffiche) return afficher();
+  ouvrirFenetre('terminer', p);
+}
+
+/* La fenêtre de confirmation. Ses chiffres avancent avec l'heure : ce qu'on voit est ce qui sera enregistré au « Oui ». */
+const fenetre = $('fenetre');
+let demande = null;   // { sorte: 'terminer' ou 'changer', pointage, vers } ou { action } (lot 4)
+function demander(q) {
+  demande = { action: q.action, actionNon: q.actionNon };
+  $('fenetre-titre').textContent = q.titre;
+  $('fenetre-fin').textContent = q.ligne;
+  $('fenetre-fin-chiffres').textContent = q.chiffres;
+  $('fenetre-debut-ligne').hidden = true;
+  $('fenetre-texte').textContent = q.texte || '';
+  $('fenetre-texte').hidden = !q.texte;
+  $('fenetre-oui').textContent = q.oui;
+  $('fenetre-oui').className = 'btn ' + q.classe;
+  $('fenetre-non').textContent = q.non;
+  fenetre.showModal();
+  fenetre.focus();
+}
+function ouvrirFenetre(sorte, p, vers) {
+  demande = { sorte, pointage: p.id, vers: vers && vers.id };
+  $('fenetre-texte').hidden = true;
+  const ancien = trouver(p.chantierId), n = numeroDe(ancien);
+  $('fenetre-titre').textContent = sorte === 'changer' ? 'Terminer le' + ESP + n + ' et démarrer le' + ESP + numeroDe(vers) + ESP + '?' : 'Terminer ce pointage' + ESP + '?';
+  $('fenetre-fin').textContent = 'On termine' + ESP + ': ' + n + ' ' + ancien.nom;
+  $('fenetre-debut-ligne').hidden = sorte !== 'changer';
+  $('fenetre-debut').textContent = sorte === 'changer' ? 'On démarre' + ESP + ': ' + numeroDe(vers) + ' ' + vers.nom : '';
+  $('fenetre-oui').textContent = sorte === 'changer' ? 'Oui, changer de chantier' : 'Oui, terminer';
+  $('fenetre-oui').className = 'btn ' + (sorte === 'changer' ? 'vert' : 'rouge');
+  $('fenetre-non').textContent = (sorte === 'changer' ? 'Non, le' + ESP + n : 'Non, le pointage') + (enPause(p) ? ' reste en pause' : ' continue');
+  fenetre.showModal();
+  fenetre.focus();   // aucun bouton choisi d'avance : la touche Entrée ne confirme rien
+  remplirFenetre();
+}
+function remplirFenetre() {
+  if (demande.action) return;
+  const p = ouvert();
+  if (!p || p.id !== demande.pointage) return fermerFenetre();
+  const maintenant = Date.now();
+  ecrireSi($('fenetre-fin-chiffres'), chiffresDe(somme([p], maintenant)) + (heureReculee(p, maintenant) ? ' · heure du téléphone à vérifier' : ''));
+  ecrireSi($('fenetre-debut-heure'), 'à ' + heureDe(maintenant));
+}
+function fermerFenetre() { if (fenetre.open) fenetre.close(); }
+function refuser() {
+  const q = fenetre.open && demande;
+  demande = null;
+  fermerFenetre();
+  if (q && q.actionNon) q.actionNon();
+}
+function confirmer() {
+  if (!fenetre.open || !demande) return;
+  const { sorte, pointage, vers, action } = demande;
+  demande = null;
+  fermerFenetre();
+  if (action) return action();
+  if (!relire()) return;
+  const p = ouvert(), c = vers && trouver(vers);
+  if (!p || p.id !== pointage || (sorte === 'changer' && !c)) return afficher();
+  enregistrer(d => {
+    const maintenant = Date.now();   // le même instant pour finir l'un et démarrer l'autre
+    terminerDans(d.pointages.find(x => x.id === pointage), maintenant);
+    if (sorte === 'changer') d.pointages.push(nouveauPointage(c, maintenant));
+  });
+}
+[['demarrer', demarrer], ['pause', mettreEnPause], ['reprendre', reprendre], ['terminer', terminer], ['fenetre-oui', confirmer], ['fenetre-non', refuser]]
+  .forEach(([id, action]) => $(id).addEventListener('click', e => { noterAppui(e); action(); }));
+
+/* ---------- Détail et correction d'un pointage ----------
+   Les heures ne changent que si on touche à un champ d'heure ; les heures d'origine sont gardées. */
+const MESSAGE_POINTAGE_CHANGE = "Ce pointage vient d'être changé ailleurs. Rouvre-le pour voir la dernière version.";
+const CHAMPS_HEURE = ['c-debut', 'c-fin', 'c-jour', 'c-pause-h', 'c-pause-min'];
+let detailDe = null, detailOrigine = '', detailInitial = {}, correctionFaite = false;
+let finir = false, pauseTouchee = false;   // « J'ai fini plus tôt » : on choisit la fin d'un pointage encore ouvert
+const empreintePointage = p => p ? JSON.stringify([p.debut, p.fin, p.pauses, p.note || '', !!p.range]) : '';
+const debutDuJour = h => new Date(h).setHours(0, 0, 0, 0);
+const ecartJours = (a, b) => Math.round((debutDuJour(b) - debutDuJour(a)) / 86400000);
+/* L'heure « 07:45 » du jour de « base », décalé de « jours ». */
+function heureLe(base, jours, texte) {
+  const d = new Date(base), [h, m] = texte.split(':').map(Number);
+  d.setDate(d.getDate() + jours);
+  d.setHours(h, m, 0, 0);
+  return d.getTime();
+}
+const pauseFinie = p => p.pauses.reduce((s, x) => s + (x.fin === null ? 0 : Math.max(0, alaMinute(x.fin) - alaMinute(x.debut))), 0);
+/* Ce que les champs montrent pour un jeu d'heures donné. */
+function champsDe(debut, fin, pause) {
+  const min = minutes(pause);
+  return { 'c-debut': heureDe(debut), 'c-fin': fin === null ? '' : heureDe(fin), 'c-jour': String(fin === null ? 0 : Math.max(0, ecartJours(debut, fin))),
+    'c-pause-h': String(Math.floor(min / 60)), 'c-pause-min': String(min % 60) };
+}
+const saisie = () => Object.fromEntries(CHAMPS_HEURE.map(id => [id, $(id).value.trim()]));
+const memes = (a, b) => CHAMPS_HEURE.every(id => a[id] === b[id] || (/pause/.test(id) && a[id] !== '' && Number(a[id]) === Number(b[id])));
+
+/* Les pauses d'un pointage qui finirait à « fin » : celle qui tourne s'arrête là, celles d'après tombent. */
+const pausesJusqua = (p, debut, fin) => p.pauses.map(x => ({ debut: Math.max(x.debut, debut), fin: x.fin === null ? fin : Math.min(x.fin, fin) })).filter(x => x.fin > x.debut);
+
+function remplirDetail(p, plusTot) {
+  fermerFenetre();
+  finir = plusTot && p.fin === null;
+  pauseTouchee = false;
+  const c = trouver(p.chantierId), ouvertIci = p.fin === null && !finir;
+  detailDe = p.id;
+  detailOrigine = empreintePointage(p);
+  correctionFaite = false;
+  $('detail-retour').textContent = titre(c);
+  const autreAnnee = new Date(p.debut).getFullYear() === new Date(Date.now()).getFullYear() ? '' : '/' + new Date(p.debut).getFullYear();
+  $('detail-titre').textContent = finir ? 'Finir le pointage du ' + jourAvecNom(p.debut) + autreAnnee : 'Pointage du ' + jourDe(p.debut) + '/' + new Date(p.debut).getFullYear();
+  $('detail-aide').hidden = !finir;
+  $('c-mention').textContent = p.ajoute ? mentions(p).replace('a', 'A') : '';
+  $('c-mention').hidden = !p.ajoute;
+  $('c-bloc-fin').hidden = ouvertIci;
+  $('c-bloc-jour').hidden = ouvertIci;
+  $('c-bloc-ouvert').hidden = !ouvertIci;
+  $('c-etat').textContent = ouvertIci ? (enPause(p) ? 'en pause' : 'en cours') : '';
+  $('c-pause-titre').textContent = enPause(p) && !finir ? 'Pauses déjà finies' : 'Pause (au total)';
+  $('c-ranger').hidden = p.fin === null;
+  const jours = $('c-jour');
+  jours.textContent = '';
+  const ecart = ouvertIci ? 0 : Math.max(0, ecartJours(p.debut, p.fin));
+  const passes = Math.max(0, ecartJours(p.debut, Date.now()));
+  const dernier = finir ? Math.min(60, passes) : Math.max(ecart, Math.min(14, passes), 1);
+  for (let n = 0; n <= dernier; n++) {
+    const d = new Date(p.debut);
+    d.setDate(d.getDate() + n);
+    jours.add(new Option((n === 0 ? 'le même jour' : n === 1 ? 'le lendemain' : n + ' jours après') + ' (' + jourDe(d) + ')', String(n)));
+  }
+  detailInitial = champsDe(p.debut, p.fin, pauseFinie(p));
+  if (finir) detailInitial['c-fin'] = '';                  // l'heure de fin se choisit
+  CHAMPS_HEURE.forEach(id => { $(id).value = detailInitial[id]; });
+  $('c-note').value = p.note || '';
+  $('c-tarif').textContent = euros(p.tarif);
+  signalerCorrection(null);
+  apercu();
+}
+
+/* Les heures que donnerait la saisie : { debut, fin, pauses } ou { erreur, champ }. */
+function lireCorrection(p, maintenant) {
+  const s = saisie(), ouvertIci = p.fin === null && !finir;
+  if (!finir && memes(s, detailInitial)) return { debut: p.debut, fin: p.fin, pauses: p.pauses, inchange: true };
+  const o = p.origine;
+  if (!ouvertIci && o && o.fin !== null && memes(s, champsDe(o.debut, o.fin, pauseFinie(o)))) return { debut: o.debut, fin: o.fin, pauses: o.pauses, remis: true };
+  const vide = CHAMPS_HEURE.find(id => !(ouvertIci && (id === 'c-fin' || id === 'c-jour')) && $(id).value.trim() === '');
+  if (finir && vide === 'c-fin') return { champ: vide, erreur: 'Indique l’heure à laquelle tu as fini.' };
+  if (vide) return { champ: vide, erreur: 'Remplis tous les champs (0 si tu n’as pas fait de pause).' };
+  if (!/^\d+$/.test(s['c-pause-h'])) return { champ: 'c-pause-h', erreur: 'La pause s’écrit avec des chiffres.' };
+  if (!/^\d+$/.test(s['c-pause-min']) || Number(s['c-pause-min']) > 59) return { champ: 'c-pause-min', erreur: 'Les minutes de pause vont de 0 à 59.' };
+  let debut = s['c-debut'] === detailInitial['c-debut'] ? alaMinute(p.debut) : heureLe(p.debut, 0, s['c-debut']);
+  if (o && s['c-debut'] === heureDe(o.debut) && ouvertIci) debut = o.debut;
+  const fin = ouvertIci ? null : !finir && s['c-fin'] === detailInitial['c-fin'] && s['c-jour'] === detailInitial['c-jour'] ? alaMinute(p.fin) : heureLe(p.debut, Number(s['c-jour']), s['c-fin']);
+  const pause = (Number(s['c-pause-h']) * 60 + Number(s['c-pause-min'])) * 60000;
+  if (debut > maintenant) return { champ: 'c-debut', erreur: 'Le début est dans le futur.' };
+  if (fin !== null && fin > maintenant) return { champ: 'c-fin', erreur: 'La fin est dans le futur.' };
+  if (fin !== null && fin <= debut) return { champ: 'c-fin', erreur: 'La fin doit être après le début. Si tu as fini après minuit, choisis «\u00A0le lendemain\u00A0».' };
+  if (finir && !pauseTouchee) return { debut, fin, pauses: pausesJusqua(p, debut, fin) };
+  const enCours = !finir && enPause(p) ? p.pauses[p.pauses.length - 1] : null;
+  const limite = fin !== null ? fin : enCours ? enCours.debut : maintenant;
+  if (pause > alaMinute(limite) - alaMinute(debut)) return enCours
+    ? { champ: 'c-debut', erreur: 'Tu es en pause ' + depuis(enCours.debut, maintenant) + '. Le début, plus les pauses déjà finies, doit tomber au plus tard ' + (memeJour(enCours.debut, maintenant) ? '' : 'le ' + jourAn(enCours.debut) + ' ') + 'à ' + heureDe(enCours.debut) + '.' }
+    : { champ: 'c-pause-h', erreur: 'La pause est plus longue que le pointage. Raccourcis la pause, ou vérifie le début et la fin.' };
+  const pauses = pause > 0 ? [{ debut, fin: debut + pause }] : [];
+  if (enCours) pauses.push({ debut: enCours.debut, fin: null });
+  return { debut, fin, pauses };
+}
+
+function apercu() {
+  const p = Boite.donnees.pointages.find(x => x.id === detailDe);
+  if (!p) return;
+  const maintenant = Date.now(), h = lireCorrection(p, maintenant);
+  const s = h.erreur ? null : somme([{ debut: h.debut, fin: h.fin, pauses: h.pauses, tarif: p.tarif }], maintenant);
+  ecrireSi($('c-duree'), s ? duree(s.min) : '—');
+  ecrireSi($('c-montant'), s ? euros(s.centimes) : '—');
+}
+
+function signalerCorrection(champ, message) {
+  signalerSaisie($('correction'), $('c-erreur'), CHAMPS_HEURE, champ, message);
+}
+function signalerSaisie(formulaire, erreur, champs, champ, message) {
+  champs.forEach(id => $(id).removeAttribute('aria-invalid'));
+  formulaire.querySelector('.bas').before(erreur);   // sa place habituelle
+  erreur.hidden = !message;
+  erreur.textContent = message || '';
+  if (champ) { $(champ).setAttribute('aria-invalid', 'true'); $(champ).focus(); }
+  if (!message) return;
+  /* Écran trop petit pour voir à la fois le champ et le message : le message se met sous le champ. */
+  const bloc = champ && $(champ).closest('.deux, #c-bloc-jour, #o-bloc-jour');
+  if (bloc) {
+    const haut = champ.startsWith('c-pause') ? $('c-pause-titre') : champ.startsWith('o-pause') ? $('o-pause-titre') : bloc;
+    if (erreur.getBoundingClientRect().bottom - haut.getBoundingClientRect().top > innerHeight) {
+      bloc.after(erreur);
+      haut.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  erreur.scrollIntoView({ block: 'nearest' });
+}
+
+/* Le pointage tel qu'il est maintenant dans la boîte, seulement s'il n'a pas bougé depuis l'ouverture. */
+function pointageIntact() {
+  Boite.lire();
+  if (!Boite.lisible) { signalerCorrection(null, MESSAGE_ILLISIBLE); return null; }
+  const p = Boite.donnees.pointages.find(x => x.id === detailDe);
+  if (!p || empreintePointage(p) !== detailOrigine) { signalerCorrection(null, MESSAGE_POINTAGE_CHANGE); return null; }
+  return p;
+}
+
+/* Un autre pointage qui se passe en même temps (les rangés à part ne comptent pas). */
+function chevauche(id, debut, fin, maintenant) {
+  const bout = h => alaMinute(h === null ? maintenant : h);
+  return Boite.donnees.pointages.find(x => x.id !== id && !x.range && alaMinute(debut) < bout(x.fin) && alaMinute(x.debut) < bout(fin));
+}
+function questionChevauchement(autre, non, quandMeme, action) {
+  const c = trouver(autre.chantierId);
+  demander({ titre: 'Ces heures sont déjà pointées', ligne: 'Déjà pointé' + ESP + ': ' + numeroDe(c) + ' ' + c.nom,
+    chiffres: jourAn(autre.debut) + ' · ' + heureDe(autre.debut) + ' à ' + (autre.fin === null ? 'maintenant' : heureDe(autre.fin)),
+    oui: non, classe: 'bleu', non: quandMeme, action: () => {}, actionNon: action });
+}
+
+function enregistrerCorrection(quandMeme) {
+  if (correctionFaite) return;
+  const p = pointageIntact();
+  if (!p) return;
+  const maintenant = Date.now(), h = lireCorrection(p, maintenant);
+  if (h.erreur) return signalerCorrection(h.champ, h.erreur);
+  signalerCorrection(null);
+  const autre = !h.inchange && !quandMeme && chevauche(p.id, h.debut, h.fin, maintenant);
+  if (autre) return questionChevauchement(autre, 'Non, je corrige', 'Enregistrer quand même', () => enregistrerCorrection(true));
+  const note = $('c-note').value.trim();
+  const ok = Boite.modifier(d => {
+    const q = d.pointages.find(x => x.id === p.id);
+    q.note = note;
+    if (h.inchange) return;
+    if (!q.origine) q.origine = JSON.parse(JSON.stringify({ debut: q.debut, pauses: q.pauses, fin: q.fin }));
+    q.debut = h.debut;
+    q.fin = h.fin;
+    q.pauses = JSON.parse(JSON.stringify(h.pauses));
+    q.corrige = !h.remis;
+  });
+  if (!ok) return signalerCorrection(null, Boite.lisible ? MESSAGE_ECRITURE : MESSAGE_ILLISIBLE);
+  correctionFaite = true;
+  retour();
+}
+
+function rangerAPart() {
+  const p = pointageIntact();
+  if (!p || p.fin === null) return;
+  demander({ titre: 'Retirer ce pointage' + ESP + '?', ligne: 'Pointage du ' + jourAn(p.debut), chiffres: chiffresDe(somme([p], Date.now())),
+    texte: 'Il sort de la liste et des totaux. Il n’est pas effacé' + ESP + ': tu pourras le remettre.',
+    oui: 'Oui, retirer', classe: 'bleu', non: 'Non, le garder', action: () => {
+      if (!pointageIntact()) return;
+      if (!Boite.modifier(d => { d.pointages.find(x => x.id === p.id).range = true; })) return signalerCorrection(null, Boite.lisible ? MESSAGE_ECRITURE : MESSAGE_ILLISIBLE);
+      retour();
+    } });
+}
+
+$('correction').addEventListener('submit', e => { e.preventDefault(); enregistrerCorrection(false); });
+$('c-valider').addEventListener('click', noterAppui);
+$('c-ranger').addEventListener('click', e => { noterAppui(e); rangerAPart(); });
+/* Tant qu'on n'a pas touché à la pause, elle suit l'heure de fin choisie. */
+function suivrePause(e) {
+  if (!finir) return;
+  if (/^c-pause/.test(e.target.id)) { pauseTouchee = true; return; }
+  const p = Boite.donnees.pointages.find(x => x.id === detailDe);
+  if (!p || pauseTouchee || !$('c-debut').value || !$('c-fin').value) return;
+  const debut = heureLe(p.debut, 0, $('c-debut').value), fin = heureLe(p.debut, Number($('c-jour').value), $('c-fin').value);
+  const min = minutes(pauseFinie({ pauses: pausesJusqua(p, alaMinute(debut), fin) }));
+  $('c-pause-h').value = String(Math.floor(min / 60));
+  $('c-pause-min').value = String(min % 60);
+}
+$('correction').addEventListener('input', e => { signalerCorrection(null); suivrePause(e); apercu(); });
+$('correction').addEventListener('change', e => { suivrePause(e); apercu(); });
+/* La touche Entrée passe au champ suivant : elle n'enregistre jamais toute seule. */
+[['c-debut', 'c-fin'], ['c-fin', 'c-pause-h'], ['c-pause-h', 'c-pause-min'], ['c-pause-min', 'c-note']].forEach(([champ, suivant]) =>
+  $(champ).addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!e.isComposing) $(suivant === 'c-fin' && $('c-bloc-fin').hidden ? 'c-pause-h' : suivant).focus();
+  }));
+
+/* ---------- Ajouter un pointage oublié ----------
+   Rien n'est écrit avant « Enregistrer ». Le pointage prend le tarif actuel du chantier et porte « ajoute: true ».
+   Il n'a pas d'heures « d'origine ». Une nuit se fait en deux pointages. */
+const CHAMPS_OUBLI = ['o-jour', 'o-debut', 'o-fin', 'o-pause-debut', 'o-pause-fin'];
+let oubliDe = null, oubliFait = false;
+const jourISO = h => { const d = new Date(h); return d.getFullYear() + '-' + deux(d.getMonth() + 1) + '-' + deux(d.getDate()); };
+const signalerOubli = (champ, message) => signalerSaisie($('oubli'), $('o-erreur'), CHAMPS_OUBLI, champ, message);
+
+function remplirOubli(c) {
+  fermerFenetre();
+  oubliDe = c.id;
+  oubliFait = false;
+  $('o-retour').textContent = titre(c);
+  CHAMPS_OUBLI.forEach(id => { $(id).value = ''; });
+  $('o-note').value = '';
+  $('o-jour').value = $('o-jour').max = jourISO(Date.now());
+  signalerOubli(null);
+}
+
+/* Les heures saisies : { debut, fin, pauses } ou { erreur, champ }. */
+function lireOubli(maintenant) {
+  const v = id => $(id).value;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v('o-jour'));
+  if (!m) return { champ: 'o-jour', erreur: 'Choisis le jour.' };
+  if (Number(m[1]) < 2000) return { champ: 'o-jour', erreur: 'Vérifie le jour : l’année est trop ancienne.' };
+  if (!v('o-debut')) return { champ: 'o-debut', erreur: 'Indique l’heure de début.' };
+  if (!v('o-fin')) return { champ: 'o-fin', erreur: 'Indique l’heure de fin.' };
+  const jour = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+  const debut = heureLe(jour, 0, v('o-debut')), fin = heureLe(jour, 0, v('o-fin'));
+  if (fin <= debut) return { champ: 'o-fin', erreur: 'L’heure de fin doit venir après le début. Pour une nuit, fais deux pointages.' };
+  const pauses = [];
+  if (v('o-pause-debut') || v('o-pause-fin')) {
+    if (!v('o-pause-debut') || !v('o-pause-fin')) return { champ: v('o-pause-debut') ? 'o-pause-fin' : 'o-pause-debut', erreur: 'Pour la pause, remplis le début et la fin, ou laisse les deux vides.' };
+    const de = heureLe(jour, 0, v('o-pause-debut')), a = heureLe(jour, 0, v('o-pause-fin'));
+    if (a <= de) return { champ: 'o-pause-fin', erreur: 'La fin de la pause doit venir après son début.' };
+    if (de < debut || a > fin) return { champ: de < debut ? 'o-pause-debut' : 'o-pause-fin', erreur: 'La pause doit tomber entre le début et la fin du pointage.' };
+    pauses.push({ debut: de, fin: a });
+  }
+  if (fin > maintenant) return { champ: jour > maintenant ? 'o-jour' : debut > maintenant ? 'o-debut' : 'o-fin', erreur: 'C’est dans le futur. Un pointage oublié doit déjà être fini.' };
+  return { debut, fin, pauses };
+}
+
+function enregistrerOubli() {
+  if (oubliFait || !relire()) return;
+  const c = trouver(oubliDe);
+  if (!c) return afficher();
+  const maintenant = Date.now(), h = lireOubli(maintenant);
+  if (h.erreur) return signalerOubli(h.champ, h.erreur);
+  const autre = chevauche(null, h.debut, h.fin, maintenant);
+  if (autre) {
+    const a = trouver(autre.chantierId);
+    return signalerOubli('o-debut', 'Ces heures sont déjà pointées sur ' + numeroDe(a) + ' ' + a.nom + ' : ' + jourAvecNom(autre.debut) + ', de ' + heureDe(autre.debut) + ' à ' + (autre.fin === null ? 'maintenant (pointage en cours)' : heureDe(autre.fin)) + '.');
+  }
+  signalerOubli(null);
+  const note = $('o-note').value.trim();
+  const ok = Boite.modifier(d => {
+    d.pointages.push({ ...nouveauPointage(d.chantiers.find(x => x.id === c.id), maintenant), debut: h.debut, fin: h.fin, pauses: h.pauses, note, ajoute: true });
+  });
+  if (!ok) return signalerOubli(null, Boite.lisible ? MESSAGE_ECRITURE : MESSAGE_ILLISIBLE);
+  oubliFait = true;
+  retour();
+}
+$('oubli').addEventListener('submit', e => { e.preventDefault(); enregistrerOubli(); });
+$('o-valider').addEventListener('click', noterAppui);
+$('oubli').addEventListener('input', () => signalerOubli(null));
+/* La touche Entrée passe au champ suivant : elle n'enregistre jamais toute seule. */
+[...CHAMPS_OUBLI, 'o-note'].forEach((champ, i, tous) => { if (champ !== 'o-note') $(champ).addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (!e.isComposing) $(tous[i + 1]).focus();
+}); });
+
+/* ---------- Exporter, sauvegarder, récupérer (écran 07) ---------- */
+const choix = { quoi: 'mois', forme: 'pdf', chantier: '', mois: '' };
+let envoiEnCours = false;
+const moisDe = h => { const d = new Date(h); return d.getFullYear() + '-' + deux(d.getMonth() + 1); };
+const nomDuMois = m => MOIS[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4);
+
+$('aller-exporter').addEventListener('click', e => {
+  noterAppui(e);
+  const [, vue, id] = location.hash.split('/');
+  const ici = vue === 'chantier' && trouver(id);
+  Object.assign(choix, { quoi: ici ? 'chantier' : 'mois', forme: 'pdf', chantier: '', mois: moisDe(Date.now()) });
+  aller('#/exporter' + (ici ? '/' + id : ''));
+});
+
+function remplirExporter(ouvertIci) {
+  fermerFenetre();
+  const chantiers = Boite.donnees.chantiers;
+  if (!choix.mois) choix.mois = moisDe(Date.now());
+  if (ouvertIci) choix.chantier = ouvertIci.id;
+  else if (!trouver(choix.chantier)) choix.chantier = chantiers.length === 1 ? chantiers[0].id : '';
+  $('x-retour').textContent = ouvertIci ? titre(ouvertIci) : 'Mes chantiers';
+  $('x-message').textContent = $('x-rappel-message').textContent = '';
+  const liste = $('x-chantier');
+  liste.textContent = '';
+  if (!choix.chantier) liste.add(new Option('Choisis un chantier', ''));
+  chantiers.forEach(c => liste.add(new Option(titre(c), c.id)));
+  liste.value = choix.chantier;
+  const mois = [...new Set([moisDe(Date.now()), ...Boite.donnees.pointages.filter(p => !p.range).map(p => moisDe(p.debut))])].sort().reverse();
+  const listeMois = $('x-mois');
+  listeMois.textContent = '';
+  mois.forEach(m => listeMois.add(new Option(nomDuMois(m), m)));
+  if (!mois.includes(choix.mois)) choix.mois = moisDe(Date.now());
+  listeMois.value = choix.mois;
+  $('x-bloc-chantier').dataset.fixe = ouvertIci ? 'oui' : '';
+  montrerChoix();
+}
+
+function montrerChoix() {
+  const parMois = choix.quoi === 'mois', c = trouver(choix.chantier);
+  document.querySelectorAll('[data-quoi]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.quoi === choix.quoi)));
+  document.querySelectorAll('[data-forme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.forme === choix.forme)));
+  $('x-nom-chantier').textContent = c ? numeroDe(c) + ' · ' + c.nom : 'à choisir';
+  $('x-nom-mois').textContent = nomDuMois(choix.mois);
+  $('x-bloc-chantier').hidden = parMois || !!$('x-bloc-chantier').dataset.fixe;
+  $('x-bloc-mois').hidden = !parMois;
+  const rapport = faireRapport(), n = rapport ? rapport.nombre : 0;
+  $('x-resume').textContent = !rapport ? 'Choisis un chantier.' : n === 0 ? 'Aucun pointage à exporter.'
+    : (n === 1 ? '1 pointage' : n + ' pointages') + ' · ' + chiffresDe(rapport);
+  $('x-encours').textContent = rapport ? rapport.enCours : '';
+  $('x-encours').hidden = !(rapport && rapport.enCours);
+  $('x-exporter').textContent = choix.forme === 'pdf' ? 'Exporter le PDF' : 'Exporter pour Excel';
+  $('x-exporter').disabled = n === 0;
+}
+
+/* Ce qui sera exporté : les mêmes chiffres qu'à l'écran (totaux sur les minutes additionnées), sans les rangés à part ni le pointage en cours. */
+function faireRapport() {
+  const parMois = choix.quoi === 'mois', maintenant = Date.now();
+  if (!parMois && !trouver(choix.chantier)) return null;
+  const tous = Boite.donnees.pointages.filter(p => !p.range && (parMois ? moisDe(p.debut) === choix.mois : p.chantierId === choix.chantier));
+  const finis = tous.filter(p => p.fin !== null).sort((a, b) => a.debut - b.debut);
+  const enCours = tous.length - finis.length;
+  const chiffres = pointages => { const s = somme(pointages, maintenant); return { ...s, duree: duree(s.min), montantTexte: euros(s.centimes) }; };
+  const ligne = p => {
+    const s = somme([p], maintenant), plus = ecartJours(p.debut, p.fin);
+    return { jour: jourAvecNom(p.debut) + '/' + new Date(p.debut).getFullYear(), date: dateDe(p.debut), debut: heureDe(p.debut),
+      fin: heureDe(p.fin) + (plus === 1 ? ' (lendemain)' : plus > 1 ? ' (' + plus + ' jours après)' : ''), pause: duree(minutes(tempsDePause(p, maintenant))),
+      min: s.min, centimes: s.centimes, tarif: p.tarif, duree: duree(s.min), tarifTexte: euros(p.tarif), montantTexte: euros(s.centimes),
+      note: p.note || '', marque: heureReculee(p, maintenant) ? [mentions({ ajoute: p.ajoute }), 'à vérifier'].filter(Boolean).join(', ') : mentions(p) };
+  };
+  const groupes = [...Boite.donnees.chantiers].sort((a, b) => a.numero - b.numero)
+    .map(c => ({ chantier: c, siens: finis.filter(p => p.chantierId === c.id) })).filter(g => g.siens.length)
+    .map(g => ({ nom: titre(g.chantier), lignes: g.siens.map(ligne), ...chiffres(g.siens) }));
+  const c = trouver(choix.chantier);
+  return { ...chiffres(finis), parMois, groupes, nombre: finis.length,
+    titre: parMois ? 'Tous les chantiers · ' + nomDuMois(choix.mois) : 'Chantier ' + titre(c),
+    periode: finis.length ? 'Période' + ESP + ': du ' + dateDe(finis[0].debut) + ' au ' + dateDe(finis[finis.length - 1].debut) : '',
+    exporteLe: 'Exporté le ' + dateDe(maintenant),
+    enCours: !enCours ? '' : enCours === 1 ? '1 pointage pas encore terminé' + ESP + ': il n’est pas compté' : enCours + ' pointages pas encore terminés' + ESP + ': ils ne sont pas comptés',
+    nomFichier: nomPropre('Pointage ' + (parMois ? nomDuMois(choix.mois).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      : numeroDe(c) + ' ' + c.nom.slice(0, 40) + ' au ' + moisDe(maintenant) + '-' + deux(new Date(maintenant).getDate()))) };
+}
+const nomPropre = nom => nom.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/* Le menu Partager s'il accepte le fichier ; sinon, téléchargement. Un seul envoi à la fois. */
+function telecharger(fichier, ou) {
+  const lien = document.createElement('a'), adresse = URL.createObjectURL(fichier);
+  lien.href = adresse;
+  lien.download = fichier.name;
+  document.body.appendChild(lien);
+  lien.click();
+  lien.remove();
+  setTimeout(() => URL.revokeObjectURL(adresse), 60000);
+  ou.textContent = 'Fichier enregistré dans les téléchargements' + ESP + ': ' + fichier.name;
+}
+function envoyer(fichier, ou = $('x-message')) {
+  if (envoiEnCours) return;
+  envoiEnCours = true;
+  const fini = () => setTimeout(() => { envoiEnCours = false; }, 800);
+  $('x-message').textContent = $('x-rappel-message').textContent = '';
+  if (navigator.canShare && navigator.share && navigator.canShare({ files: [fichier] })) {
+    navigator.share({ files: [fichier] })
+      .catch(e => { if (e.name !== 'AbortError') telecharger(fichier, ou); })
+      .finally(fini);
+  } else { telecharger(fichier, ou); fini(); }
+}
+
+document.querySelectorAll('[data-quoi]').forEach(b => b.addEventListener('click', () => { choix.quoi = b.dataset.quoi; $('x-message').textContent = ''; montrerChoix(); }));
+document.querySelectorAll('[data-forme]').forEach(b => b.addEventListener('click', () => { choix.forme = b.dataset.forme; $('x-message').textContent = ''; montrerChoix(); }));
+$('x-chantier').addEventListener('change', e => { choix.chantier = e.target.value; $('x-message').textContent = ''; montrerChoix(); });
+$('x-mois').addEventListener('change', e => { choix.mois = e.target.value; $('x-message').textContent = ''; montrerChoix(); });
+$('x-exporter').addEventListener('click', () => {
+  if (envoiEnCours || !relire()) return;
+  const rapport = faireRapport();
+  if (!rapport || !rapport.nombre) return montrerChoix();
+  envoyer(choix.forme === 'pdf'
+    ? new File([fabriquerPDF(rapport)], rapport.nomFichier + '.pdf', { type: 'application/pdf' })
+    : new File([fabriquerCSV(rapport)], rapport.nomFichier + '.csv', { type: 'text/csv' }));
+});
+$('x-sauver').addEventListener('click', () => {
+  if (envoiEnCours || !relire()) return;
+  const maintenant = Date.now(), d = new Date(maintenant);
+  const contenu = JSON.stringify({ appli: 'xperium-pointage', sauvegardeLe: maintenant, donnees: Boite.donnees });
+  envoyer(new File([contenu], 'Pointage sauvegarde ' + moisDe(maintenant) + '-' + deux(d.getDate()) + '.json', { type: 'application/json' }));
+});
+
+$('x-rappel').addEventListener('click', () => {
+  if (envoiEnCours) return;
+  envoyer(new File([fabriquerICS(Date.now())], 'Pointage rappel 19h.ics', { type: 'text/calendar' }), $('x-rappel-message'));
+});
+
+/* ----- Récupérer mes heures ----- */
+const MESSAGE_FICHIER = "Ce fichier n'est pas une sauvegarde de Pointage, ou il est abîmé. Rien n'a été changé.";
+function lireSauvegarde(texte) {
+  try {
+    const s = JSON.parse(texte.replace(/^\uFEFF/, ''));
+    if (!s || s.appli !== 'xperium-pointage' || !Number.isSafeInteger(s.sauvegardeLe)) return null;
+    const d = s.donnees;
+    Boite.verifier(d);
+    const uniques = liste => new Set(liste.map(x => x.id)).size === liste.length;
+    if (!uniques(d.chantiers) || !uniques(d.pointages) || !d.chantiers.every(c => c.lieu === undefined || typeof c.lieu === 'string')) return null;
+    if (d.dernierNumero !== undefined && !Number.isInteger(d.dernierNumero)) return null;
+    return s;
+  } catch (e) { return null; }
+}
+/* Le message s'affiche sur l'écran d'où l'on vient (liste ou Exporter). */
+function annoncer(message) { prevenir(message); scrollTo(0, 0); }
+function proposer(s) {
+  const d = s.donnees, attendu = Boite.brut();
+  const compter = (n, m) => (n === 1 ? '1 chantier' : n + ' chantiers') + ', ' + (m === 1 ? '1 pointage' : m + ' pointages');
+  const ici = Boite.donnees, vide = attendu === null || (Boite.lisible && !ici.chantiers.length && !ici.pointages.length);
+  const maintenantIci = vide ? [] : ['Sur ce téléphone maintenant' + ESP + ': '
+    + (Boite.lisible ? compter(ici.chantiers.length, ici.pointages.length) : 'des heures que l’appli n’arrive pas à lire') + ' — elles seront remplacées.'];
+  demander({ titre: 'Remplacer les heures de ce téléphone par cette sauvegarde' + ESP + '?',
+    ligne: 'Sauvegarde du ' + dateDe(s.sauvegardeLe),
+    chiffres: compter(d.chantiers.length, d.pointages.length),
+    texte: maintenantIci.concat(attendu === null ? [] : "Ce qu'il y a maintenant dans le téléphone est d'abord gardé en copie.").join('\n'),
+    oui: 'Oui, remplacer', classe: 'bleu', non: 'Non, ne rien changer', action: () => {
+      const resultat = Boite.remplacer(d, attendu);
+      if (resultat === 'change') return annoncer("Les heures viennent d'être changées ailleurs. Choisis le fichier à nouveau.");
+      if (resultat === 'plein') return annoncer(MESSAGE_ECRITURE);
+      appliquerTheme(d.reglages.theme);
+      cocher(d.reglages.theme);
+      $('nouveau').disabled = false;
+      $('resume').hidden = false;
+      history.replaceState({ profondeur: 0 }, '', '#/');
+      afficher();
+      annoncer('Tes heures sont récupérées.');
+    } });
+}
+document.querySelectorAll('[data-recuperer]').forEach(b => b.addEventListener('click', () => { $('fichier').value = ''; $('fichier').click(); }));
+$('fichier').addEventListener('change', async () => {
+  const fichier = $('fichier').files[0];
+  if (!fichier) return;
+  alerte.hidden = Boite.lisible;
+  let s = null;
+  try { if (fichier.size < 20e6) s = lireSauvegarde(await fichier.text()); } catch (e) { /* fichier impossible à ouvrir */ }
+  if (!s) return annoncer(MESSAGE_FICHIER);
+  if (!fenetre.open) proposer(s);
+});
+
+function remplirFormulaire(c) {
+  formulaireDe = c ? c.id : null;
+  formulaireOrigine = c ? empreinte(c) : '';
+  envoiFait = false;
+  $('form-titre').textContent = c ? 'Modifier le chantier' : titreNouveau();
+  $('form-retour').textContent = c ? 'Retour au chantier' : 'Mes chantiers';
+  $('valider').textContent = c ? 'Enregistrer' : 'Créer le chantier';
+  $('champ-nom').value = c ? c.nom : '';
+  $('champ-lieu').value = c ? c.lieu : '';
+  $('champ-tarif').value = nombre(c ? c.tarif : TARIF_PROPOSE).replace(ESP, '');
+  signaler(null);
+}
+
+/* Ce que la saisie peut changer, pour voir si le chantier a bougé entre-temps. */
+const empreinte = c => c ? JSON.stringify([c.nom, c.lieu, c.tarif]) : '';
+
+/* Le numéro suit le dernier donné : il n'est jamais réutilisé. */
+const titreNouveau = () => 'Nouveau chantier · ' + String(prochainNumero()).padStart(2, '0');
+const prochainNumero = () => Math.max(Boite.donnees.dernierNumero || 0, ...Boite.donnees.chantiers.map(c => c.numero)) + 1;
+
+function signaler(champ, message) {
+  ['champ-nom', 'champ-tarif'].forEach(id => $(id).removeAttribute('aria-invalid'));
+  $('erreur').hidden = !message;
+  $('erreur').textContent = message || '';
+  if (champ) { $(champ).setAttribute('aria-invalid', 'true'); $(champ).focus(); }
+  if (message) $('erreur').scrollIntoView({ block: 'nearest' });
+}
+
+$('formulaire').addEventListener('submit', e => {
+  e.preventDefault();
+  if (envoiFait) return;
+  const nom = $('champ-nom').value.trim();
+  const lieu = $('champ-lieu').value.trim();
+  const tarif = lireTarif($('champ-tarif').value);
+  if (!nom) return signaler('champ-nom', 'Donne un nom au chantier.');
+  if (tarif === null) return signaler('champ-tarif', 'Le tarif doit être un nombre plus grand que 0, par exemple 20 ou 22,50.');
+  Boite.lire();
+  if (formulaireDe && Boite.lisible && empreinte(trouver(formulaireDe)) !== formulaireOrigine) return signaler(null, MESSAGE_CHANGE_AILLEURS);
+  const enregistre = Boite.modifier(d => {
+    if (formulaireDe) {
+      Object.assign(d.chantiers.find(c => c.id === formulaireDe), { nom, lieu, tarif });
+    } else {
+      const numero = prochainNumero();
+      d.dernierNumero = numero;
+      d.chantiers.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), numero, nom, lieu, tarif, creeLe: Date.now() });
+    }
+  });
+  if (!enregistre) return signaler(null, Boite.lisible ? MESSAGE_ECRITURE : MESSAGE_ILLISIBLE);
+  envoiFait = true;
+  retour();
+});
+
+[['champ-nom', 'champ-lieu'], ['champ-lieu', 'champ-tarif']].forEach(([champ, suivant]) =>
+  $(champ).addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!e.isComposing) $(suivant).focus();
+  }));
+$('nouveau').addEventListener('click', () => aller('#/nouveau'));
+document.querySelectorAll('[data-retour]').forEach(b => b.addEventListener('click', e => { noterAppui(e); retour(); }));
+addEventListener('popstate', () => { retourEnCours = false; afficher(); });
+/* Appli ouverte deux fois : les changements faits ailleurs sont suivis tout de suite, sans toucher à une saisie. */
+addEventListener('storage', () => {
+  const theme = Boite.lire().reglages.theme;
+  appliquerTheme(theme);
+  cocher(theme);
+  if (!$('vue-detail').hidden || !$('vue-oublie').hidden) return;
+  if ($('vue-formulaire').hidden) afficher();
+  else if (!formulaireDe) $('form-titre').textContent = titreNouveau();
+});
+
+cocher(Boite.donnees.reglages.theme);
+history.replaceState({ profondeur: profondeur() }, '', location.hash || '#/');
+afficher();
+
+/* Demande au navigateur de ne pas effacer les données de lui-même. */
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* Gardien hors ligne (seulement via https ou localhost).
+   Quand une nouvelle version prend la main, la page se recharge une fois (jamais au milieu d'une saisie).
+   Les données sont dans localStorage : une mise à jour n'y touche pas. */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const avaitDejaUnGardien = !!navigator.serviceWorker.controller;
+  let recharge = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!avaitDejaUnGardien || recharge) return;
+    recharge = true;
+    if (['vue-formulaire', 'vue-detail', 'vue-oublie'].every(id => $(id).hidden)) location.reload(); else majEnAttente = true;
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(enregistrement => {
+    // L'appli revient à l'écran : on regarde s'il existe une nouvelle version.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') enregistrement.update().catch(() => {});
+    });
+  }).catch(e => console.warn('Mode hors ligne indisponible :', e.message));
+}
+</script>
+
+</body>
+</html>
