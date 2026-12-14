@@ -3,7 +3,7 @@
    Les heures ne sont pas ici : une mise à jour ne touche jamais aux données. */
 "use strict";
 const PREFIXE = 'pointage-';
-const VERSION = PREFIXE + '0.8.2';
+const VERSION = PREFIXE + '0.9.1';
 const FICHIERS = [
   './',
   './index.html',

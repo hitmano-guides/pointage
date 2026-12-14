@@ -84,8 +84,10 @@ section{flex:1;display:flex;flex-direction:column}
 .carte .nom-carte span{min-width:0}
 .carte .chiffres{display:block;margin-top:10px;color:var(--ink2);font-family:var(--mono);font-weight:500;font-size:14px}
 
-.ligne-haut{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-.retour{text-align:left;min-height:44px;display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--ink2);font-size:14px;padding-right:12px}
+/* Barre du haut des écrans « dans » l'appli : le Retour y est toujours au même endroit, même quand la page défile. */
+.barre{position:sticky;top:env(safe-area-inset-top);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line-soft)}
+.retour{min-height:48px;display:flex;align-items:center;gap:6px;padding:0 16px 0 10px;background:var(--panel);border:1px solid var(--ink3);border-radius:2px;color:var(--ink);font-size:17px;font-weight:600;white-space:nowrap}
+#modifier{flex:none;min-height:48px}
 .petit{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--panel);border:1px solid var(--line);border-radius:2px;color:var(--ink2);font-size:14px;font-weight:600}
 .titre-ecran{font-size:19px;font-weight:600;overflow-wrap:anywhere}
 .chrono-bloc{display:flex;flex-direction:column;align-items:center;gap:12px;border:1px solid var(--line);background:var(--panel);border-radius:3px;padding:24px 8px}
@@ -158,6 +160,8 @@ dialog .btn{width:100%;min-height:60px;margin-top:10px;font-size:17px}
 @media (max-width:359px){.liste-p table{font-size:13px}.liste-p tr{grid-template-columns:5ch minmax(0,1fr) auto 14px;column-gap:6px;padding-left:8px;padding-right:6px}}
 /* Rangés à part : jamais effacés, seulement mis de côté. */
 .lien{min-height:44px;width:100%;background:none;border:0;color:var(--accent-txt);font-size:14px;font-weight:600;text-align:left;margin-top:6px}
+#supprimes .ecarte span{min-width:0;overflow-wrap:anywhere;font-family:var(--sans);font-weight:400;font-size:14px}
+#supprimes .petit{flex:none;font-family:var(--sans);font-weight:600}
 .ecarte{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line-soft);font-family:var(--mono);font-weight:500;font-size:13px;color:var(--ink2)}
 /* Détail d'un pointage (écran 06). */
 .deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -172,9 +176,10 @@ select:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 
 #vue-detail .bas{position:static}
 #vue-detail .lien{text-align:center;color:var(--stop-txt)}
 .tab{border:1px solid var(--line);border-radius:3px;background:var(--panel);padding:14px 12px;color:var(--ink2);font-size:14px}
+#fenetre-titre{overflow-wrap:anywhere}
 #fenetre-texte{white-space:pre-line}
 /* Un nom sans espace passe à la ligne n'importe où : la page ne glisse jamais de côté. */
-.ligne-haut>*,.retour span,#x-message,#x-rappel-message{min-width:0;overflow-wrap:anywhere}
+#x-message,#x-rappel-message{min-width:0;overflow-wrap:anywhere}
 .retour svg{flex:none}
 .choix small{max-width:100%}
 /* Trop peu de place : les boutons passent juste sous le chrono et défilent avec la page. */
@@ -210,6 +215,18 @@ input[aria-invalid="true"]{border-color:var(--stop-txt)}
 .avec-unite input{font-family:var(--mono);font-weight:500;font-size:19px;min-width:0}
 .avec-unite span{color:var(--ink2);font-size:13px;white-space:nowrap}
 .erreur{color:var(--stop-txt);font-weight:600;margin-top:12px;overflow-wrap:anywhere}
+/* Supprimer un chantier : tout en bas, à part. */
+.zone-suppr{margin-top:40px;padding:20px 0 8px;border-top:1px solid var(--line)}
+.zone-suppr .btn{width:100%;background:var(--panel);border-color:var(--stop-txt);color:var(--stop-txt);font-size:16px}
+.zone-suppr .erreur{margin:0 0 12px}
+/* « Annuler » après une suppression : reste en bas, les boutons du bas se rangent au-dessus. */
+.bas{bottom:var(--annul,0px)}
+.annul{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:12px 16px;background:var(--panel);border-top:2px solid var(--ink3)}
+.annul p{font-weight:600;overflow-wrap:anywhere}
+.annul .btn{min-height:52px;min-width:108px;font-size:17px}
+.annul-temps{height:6px;background:var(--line)}
+.annul-temps i{display:block;height:100%;background:var(--accent)}
+.annul small{font-family:var(--mono);font-weight:500;font-size:13px;color:var(--ink2);text-align:center}
 </style>
 <script>
 "use strict";
@@ -313,6 +330,11 @@ appliquerTheme(Boite.lire().reglages.theme);
     <button type="button" class="petit" id="aller-exporter" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 14v7h16v-7"/></svg>Exporter</button>
   </header>
 
+  <nav class="barre" id="barre" hidden>
+    <button type="button" class="retour" id="b-retour" data-retour><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>Retour</button>
+    <button type="button" class="petit" id="modifier" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg>Modifier</button>
+  </nav>
+
   <main>
     <p class="alerte" id="alerte" role="alert" hidden></p>
 
@@ -333,6 +355,8 @@ appliquerTheme(Boite.lire().reglages.theme);
         <h3>Aucun chantier</h3>
         <p>Crée ton premier chantier, puis appuie sur Démarrer quand tu commences.</p>
       </div>
+      <button type="button" class="lien" id="voir-supprimes" aria-expanded="false" hidden></button>
+      <div id="supprimes" hidden></div>
       <div class="bas">
         <button type="button" class="btn bleu" id="nouveau"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Nouveau chantier</button>
         <button type="button" class="btn sec" id="restaurer" data-recuperer><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></svg>Récupérer mes heures</button>
@@ -341,10 +365,6 @@ appliquerTheme(Boite.lire().reglages.theme);
 
     <!-- Écran d'un chantier (écrans 02, 03 et 04) -->
     <section id="vue-chantier" hidden>
-      <div class="ligne-haut">
-        <button type="button" class="retour" data-retour><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>Mes chantiers</button>
-        <button type="button" class="petit" id="modifier"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg>Modifier</button>
-      </div>
       <h2 class="titre-ecran" id="chantier-titre"></h2>
       <p class="info" id="chantier-tarif"></p>
       <p class="alerte" id="avert-heure" role="alert" hidden>L'heure du téléphone a reculé pendant un pointage. Remets le téléphone à l'heure, puis vérifie les heures de ce pointage.</p>
@@ -377,7 +397,6 @@ appliquerTheme(Boite.lire().reglages.theme);
 
     <!-- Détail et correction d'un pointage (écran 06) -->
     <section id="vue-detail" hidden>
-      <div class="ligne-haut"><button type="button" class="retour" data-retour><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg><span id="detail-retour"></span></button></div>
       <h2 class="titre-ecran" id="detail-titre"></h2>
       <p class="info" id="c-mention" hidden></p>
       <p id="detail-aide" hidden>Choisis l'heure à laquelle tu as fini, puis Enregistrer.</p>
@@ -411,7 +430,6 @@ appliquerTheme(Boite.lire().reglages.theme);
 
     <!-- Ajouter un pointage oublié -->
     <section id="vue-oublie" hidden>
-      <div class="ligne-haut"><button type="button" class="retour" data-retour><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg><span id="o-retour"></span></button></div>
       <h2 class="titre-ecran">Ajouter un pointage oublié</h2>
       <form id="oubli" novalidate autocomplete="off">
         <div id="o-bloc-jour"><label for="o-jour">Jour</label><input type="date" id="o-jour"></div>
@@ -436,7 +454,6 @@ appliquerTheme(Boite.lire().reglages.theme);
 
     <!-- Exporter et sauvegarder (écran 07) -->
     <section id="vue-exporter" hidden>
-      <div class="ligne-haut"><button type="button" class="retour" data-retour><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg><span id="x-retour"></span></button></div>
       <h2 class="titre-ecran">Exporter et sauvegarder</h2>
       <label id="x-quoi-titre">Quoi&nbsp;?</label>
       <div class="choix" role="group" aria-labelledby="x-quoi-titre">
@@ -466,7 +483,6 @@ appliquerTheme(Boite.lire().reglages.theme);
 
     <!-- Nouveau chantier et modification (écran 05) -->
     <section id="vue-formulaire" hidden>
-      <div class="ligne-haut"><button type="button" class="retour" data-retour><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg><span id="form-retour">Mes chantiers</span></button></div>
       <h2 class="titre-ecran" id="form-titre"></h2>
       <form id="formulaire" novalidate autocomplete="off">
         <label for="champ-nom">Nom du chantier</label>
@@ -481,8 +497,19 @@ appliquerTheme(Boite.lire().reglages.theme);
           <button type="button" class="btn sec" data-retour>Annuler</button>
         </div>
       </form>
+      <div class="zone-suppr" id="zone-suppr">
+        <p class="erreur" id="s-erreur" role="alert" hidden></p>
+        <button type="button" class="btn" id="supprimer">Supprimer ce chantier</button>
+      </div>
     </section>
   </main>
+
+  <div class="annul" id="annul" hidden>
+    <p id="annul-texte" role="status"></p>
+    <button type="button" class="btn bleu" id="annul-bouton">Annuler</button>
+    <div class="annul-temps" aria-hidden="true"><i id="annul-barre"></i></div>
+    <small id="annul-reste" aria-hidden="true"></small>
+  </div>
 </div>
 
 <dialog id="fenetre" aria-labelledby="fenetre-titre" tabindex="-1">
@@ -624,6 +651,10 @@ let envoiFait = false;        // évite deux créations par un double appui
 let majEnAttente = false;     // nouvelle version arrivée pendant une saisie
 const profondeur = () => (history.state && history.state.profondeur) || 0;
 function aller(adresse) { history.pushState({ profondeur: profondeur() + 1 }, '', adresse); afficher(); }
+let ecranProfondeur = 0;      // profondeur de l'écran affiché (le retour du navigateur la change avant de nous prévenir)
+let saisieInitiale = null;    // les champs tels qu'ils étaient à l'ouverture ; null = rien à perdre
+let remise = 0;               // retour du navigateur sur une saisie changée : on revient d'abord sur la saisie
+let versAccueil = false;      // après une suppression
 let retourEnCours = false;
 let appuiDeDepart = null;     // l'appui qui vient de changer les boutons sous le doigt
 /* Le 2e appui d'un double appui tombe sur les boutons d'après, au même endroit : on l'ignore. */
@@ -633,8 +664,26 @@ addEventListener('click', e => {
   appuiDeDepart = null;       // seul l'appui qui suit tout de suite est concerné
   if (a && e.detail && e.timeStamp - a.quand < 300 && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 30) { e.preventDefault(); e.stopPropagation(); }
 }, true);
+/* Les champs de la saisie affichée. */
+function valeurs() {
+  const ids = !$('vue-formulaire').hidden ? ['champ-nom', 'champ-lieu', 'champ-tarif']
+    : !$('vue-detail').hidden ? [...CHAMPS_HEURE, 'c-note']
+    : !$('vue-oublie').hidden ? [...CHAMPS_OUBLI, 'o-note'] : [];
+  return JSON.stringify(ids.map(id => $(id).value.trim()));
+}
+const changee = () => saisieInitiale !== null && valeurs() !== saisieInitiale;
+function demanderQuitter(action) {
+  fermerFenetre();
+  demander({ titre: 'Quitter sans enregistrer' + ESP + '?', texte: 'Tes changements seront perdus.', oui: 'Non, je reste', classe: 'bleu', non: 'Oui, quitter', action: () => {}, actionNon: action });
+}
+/* Les boutons « Retour » et « Annuler ». */
+function demanderRetour() {
+  if (retourEnCours || remise) return;
+  if (changee()) demanderQuitter(retour); else retour();
+}
 function retour() {
   if (retourEnCours) return;
+  saisieInitiale = null;
   if (profondeur() > 0) { retourEnCours = true; history.back(); }
   else { history.replaceState({ profondeur: 0 }, '', '#/'); afficher(); }
 }
@@ -657,6 +706,10 @@ function afficher() {
   $('vue-detail').hidden = !detail;
   $('vue-chantier').hidden = !fiche;
   $('vue-formulaire').hidden = !formulaire;
+  $('barre').hidden = !(formulaire || fiche || detail || exporter || oublie);
+  $('modifier').hidden = !fiche;
+  document.documentElement.style.scrollPaddingTop = $('barre').hidden ? '' : $('barre').offsetHeight + 'px';
+  ecranProfondeur = profondeur();
   if (Boite.lisible) alerte.hidden = true;
   if (formulaire) remplirFormulaire(vue === 'modifier' ? chantier : null);
   else if (fiche) remplirChantier(chantier);
@@ -664,6 +717,7 @@ function afficher() {
   else if (exporter) remplirExporter(trouver(id));
   else if (oublie) remplirOubli(chantier);
   else remplirListe();
+  saisieInitiale = formulaire || detail || oublie ? valeurs() : null;
   majBandeau();
   placerBoutons();
   scrollTo(0, 0);
@@ -679,6 +733,7 @@ function remplirListe() {
     $('resume').hidden = $('vide').hidden = true;
     $('nouveau').disabled = true;
     $('restaurer').hidden = false;
+    $('voir-supprimes').hidden = $('supprimes').hidden = true;
     return;
   }
   const n = chantiers.length;
@@ -701,9 +756,11 @@ function remplirListe() {
     ligne.querySelector('button').addEventListener('click', e => { noterAppui(e); aller('#/chantier/' + c.id); });
     liste.appendChild(ligne);
   });
+  remplirSupprimes();
 }
 
-const pointagesDe = id => Boite.donnees.pointages.filter(p => p.chantierId === id && !p.range);
+const nombrePointages = n => n === 0 ? 'aucun pointage' : n === 1 ? '1 pointage' : n + ' pointages';
+const pointagesDe = id =>Boite.donnees.pointages.filter(p => p.chantierId === id && !p.range);
 function texteResume(maintenant) {
   const n = Boite.donnees.chantiers.length;
   if (n === 0) return "Aucun chantier pour l'instant";
@@ -835,7 +892,8 @@ function placerBoutons() {
   if (vue.hidden) return;
   vue.classList.remove('serre');
   const chrono = vue.querySelector('.chrono-bloc').getBoundingClientRect().bottom + scrollY;
-  const cache = chrono > innerHeight - vue.querySelector('.bas').offsetHeight;
+  const sousEcran = innerHeight - $('annul').offsetHeight;
+  const cache = chrono > sousEcran - vue.querySelector('.bas').offsetHeight;
   vue.classList.toggle('serre', cache || (innerWidth < 360 && document.documentElement.scrollHeight > innerHeight));
 }
 addEventListener('resize', placerBoutons);
@@ -930,8 +988,9 @@ let demande = null;   // { sorte: 'terminer' ou 'changer', pointage, vers } ou {
 function demander(q) {
   demande = { action: q.action, actionNon: q.actionNon };
   $('fenetre-titre').textContent = q.titre;
-  $('fenetre-fin').textContent = q.ligne;
-  $('fenetre-fin-chiffres').textContent = q.chiffres;
+  $('fenetre-fin').textContent = q.ligne || '';
+  $('fenetre-fin-chiffres').textContent = q.chiffres || '';
+  $('fenetre-fin').parentNode.hidden = !q.ligne;
   $('fenetre-debut-ligne').hidden = true;
   $('fenetre-texte').textContent = q.texte || '';
   $('fenetre-texte').hidden = !q.texte;
@@ -944,6 +1003,7 @@ function demander(q) {
 function ouvrirFenetre(sorte, p, vers) {
   demande = { sorte, pointage: p.id, vers: vers && vers.id };
   $('fenetre-texte').hidden = true;
+  $('fenetre-fin').parentNode.hidden = false;
   const ancien = trouver(p.chantierId), n = numeroDe(ancien);
   $('fenetre-titre').textContent = sorte === 'changer' ? 'Terminer le' + ESP + n + ' et démarrer le' + ESP + numeroDe(vers) + ESP + '?' : 'Terminer ce pointage' + ESP + '?';
   $('fenetre-fin').textContent = 'On termine' + ESP + ': ' + n + ' ' + ancien.nom;
@@ -1026,7 +1086,6 @@ function remplirDetail(p, plusTot) {
   detailDe = p.id;
   detailOrigine = empreintePointage(p);
   correctionFaite = false;
-  $('detail-retour').textContent = titre(c);
   const autreAnnee = new Date(p.debut).getFullYear() === new Date(Date.now()).getFullYear() ? '' : '/' + new Date(p.debut).getFullYear();
   $('detail-titre').textContent = finir ? 'Finir le pointage du ' + jourAvecNom(p.debut) + autreAnnee : 'Pointage du ' + jourDe(p.debut) + '/' + new Date(p.debut).getFullYear();
   $('detail-aide').hidden = !finir;
@@ -1109,7 +1168,7 @@ function signalerSaisie(formulaire, erreur, champs, champ, message) {
   const bloc = champ && $(champ).closest('.deux, #c-bloc-jour, #o-bloc-jour');
   if (bloc) {
     const haut = champ.startsWith('c-pause') ? $('c-pause-titre') : champ.startsWith('o-pause') ? $('o-pause-titre') : bloc;
-    if (erreur.getBoundingClientRect().bottom - haut.getBoundingClientRect().top > innerHeight) {
+    if (erreur.getBoundingClientRect().bottom - haut.getBoundingClientRect().top > innerHeight - $('barre').offsetHeight) {
       bloc.after(erreur);
       haut.scrollIntoView({ block: 'nearest' });
     }
@@ -1131,11 +1190,11 @@ function chevauche(id, debut, fin, maintenant) {
   const bout = h => alaMinute(h === null ? maintenant : h);
   return Boite.donnees.pointages.find(x => x.id !== id && !x.range && alaMinute(debut) < bout(x.fin) && alaMinute(x.debut) < bout(fin));
 }
-function questionChevauchement(autre, non, quandMeme, action) {
+function questionChevauchement(autre, non, quandMeme, action, texte) {
   const c = trouver(autre.chantierId);
   demander({ titre: 'Ces heures sont déjà pointées', ligne: 'Déjà pointé' + ESP + ': ' + numeroDe(c) + ' ' + c.nom,
     chiffres: jourAn(autre.debut) + ' · ' + heureDe(autre.debut) + ' à ' + (autre.fin === null ? 'maintenant' : heureDe(autre.fin)),
-    oui: non, classe: 'bleu', non: quandMeme, action: () => {}, actionNon: action });
+    texte, oui: non, classe: 'bleu', non: quandMeme, action: () => {}, actionNon: action });
 }
 
 function enregistrerCorrection(quandMeme) {
@@ -1211,7 +1270,6 @@ function remplirOubli(c) {
   fermerFenetre();
   oubliDe = c.id;
   oubliFait = false;
-  $('o-retour').textContent = titre(c);
   CHAMPS_OUBLI.forEach(id => { $(id).value = ''; });
   $('o-note').value = '';
   $('o-jour').value = $('o-jour').max = jourISO(Date.now());
@@ -1291,7 +1349,6 @@ function remplirExporter(ouvertIci) {
   if (!choix.mois) choix.mois = moisDe(Date.now());
   if (ouvertIci) choix.chantier = ouvertIci.id;
   else if (!trouver(choix.chantier)) choix.chantier = chantiers.length === 1 ? chantiers[0].id : '';
-  $('x-retour').textContent = ouvertIci ? titre(ouvertIci) : 'Mes chantiers';
   $('x-message').textContent = $('x-rappel-message').textContent = '';
   const liste = $('x-chantier');
   liste.textContent = '';
@@ -1419,7 +1476,7 @@ function lireSauvegarde(texte) {
 function annoncer(message) { prevenir(message); scrollTo(0, 0); }
 function proposer(s) {
   const d = s.donnees, attendu = Boite.brut();
-  const compter = (n, m) => (n === 1 ? '1 chantier' : n + ' chantiers') + ', ' + (m === 1 ? '1 pointage' : m + ' pointages');
+  const compter = (n, m) => (n === 1 ? '1 chantier' : n + ' chantiers') + ', ' + nombrePointages(m);
   const ici = Boite.donnees, vide = attendu === null || (Boite.lisible && !ici.chantiers.length && !ici.pointages.length);
   const maintenantIci = vide ? [] : ['Sur ce téléphone maintenant' + ESP + ': '
     + (Boite.lisible ? compter(ici.chantiers.length, ici.pointages.length) : 'des heures que l’appli n’arrive pas à lire') + ' — elles seront remplacées.'];
@@ -1431,6 +1488,7 @@ function proposer(s) {
       const resultat = Boite.remplacer(d, attendu);
       if (resultat === 'change') return annoncer("Les heures viennent d'être changées ailleurs. Choisis le fichier à nouveau.");
       if (resultat === 'plein') return annoncer(MESSAGE_ECRITURE);
+      finAnnulation();
       appliquerTheme(d.reglages.theme);
       cocher(d.reglages.theme);
       $('nouveau').disabled = false;
@@ -1456,7 +1514,8 @@ function remplirFormulaire(c) {
   formulaireOrigine = c ? empreinte(c) : '';
   envoiFait = false;
   $('form-titre').textContent = c ? 'Modifier le chantier' : titreNouveau();
-  $('form-retour').textContent = c ? 'Retour au chantier' : 'Mes chantiers';
+  $('zone-suppr').hidden = !c;
+  $('s-erreur').hidden = true;
   $('valider').textContent = c ? 'Enregistrer' : 'Créer le chantier';
   $('champ-nom').value = c ? c.nom : '';
   $('champ-lieu').value = c ? c.lieu : '';
@@ -1510,8 +1569,217 @@ $('formulaire').addEventListener('submit', e => {
     if (!e.isComposing) $(suivant).focus();
   }));
 $('nouveau').addEventListener('click', () => aller('#/nouveau'));
-document.querySelectorAll('[data-retour]').forEach(b => b.addEventListener('click', e => { noterAppui(e); retour(); }));
-addEventListener('popstate', () => { retourEnCours = false; afficher(); });
+document.querySelectorAll('[data-retour]').forEach(b => b.addEventListener('click', e => { noterAppui(e); demanderRetour(); }));
+addEventListener('popstate', () => {
+  retourEnCours = false;
+  if (remise) {                       // nous voilà de nouveau sur la saisie, champs intacts
+    const ecart = remise;
+    remise = 0;
+    demanderQuitter(() => { saisieInitiale = null; history.go(-ecart); });
+    return;
+  }
+  if (versAccueil) { versAccueil = false; history.replaceState({ profondeur: 0 }, '', '#/'); afficher(); return; }
+  const ecart = ecranProfondeur - profondeur();
+  if (history.state && ecart && changee()) { remise = ecart; history.go(ecart); return; }
+  afficher();
+});
+
+/* ---------- Supprimer un chantier ----------
+   Le chantier et tous ses pointages (retirés compris) quittent l'appli : ni écrans, ni totaux, ni exports, ni sauvegarde.
+   Des heures pointées ne sont jamais effacées pour de bon : ils sont rangés dans une réserve, d'où « Remettre » les ressort.
+   Juste après, un bandeau « Annuler » reste 20 secondes au moins, et tant qu'on est sur « Mes chantiers ». */
+const CLE_RESERVE = 'xperium-pointage.reserve';
+const DELAI_ANNULER = 20000;
+let annulation = null;          // { entree, limite, minuterie }
+let supprimesOuverts = false;
+const tousLesPointages = id => Boite.donnees.pointages.filter(p => p.chantierId === id);
+const empreinteEntiere = c => JSON.stringify([c, tousLesPointages(c.id)]);
+const MESSAGE_EN_COURS = 'Termine d’abord le pointage en cours sur ce chantier.';
+/* Une réserve illisible lève une erreur : on ne l'écrase jamais, et on ne supprime plus. */
+function lireReserve() {
+  const r = JSON.parse(localStorage.getItem(CLE_RESERVE) || '[]');
+  if (!Array.isArray(r)) throw new Error('réserve abîmée');
+  return r;
+}
+const memeEntree = (a, b) => a.chantier.id === b.chantier.id && a.supprimeLe === b.supprimeLe;
+/* L'ordre d'origine de tous les pointages, supprimés compris : il sert à les remettre à leur place. */
+const ordreConnu = reserve => reserve.reduce((long, e) => (e.ordre || []).length > long.length ? e.ordre : long, []);
+function mettreEnReserve(c) {
+  const reserve = lireReserve();
+  const connu = ordreConnu(reserve), deja = new Set(connu);
+  const entree = { supprimeLe: Date.now(), chantier: c, pointages: tousLesPointages(c.id),
+    ordre: connu.concat(Boite.donnees.pointages.map(p => p.id).filter(id => !deja.has(id))) };
+  reserve.push(entree);
+  localStorage.setItem(CLE_RESERVE, JSON.stringify(reserve));
+  return entree;
+}
+function sortirDeReserve(entree) {
+  localStorage.setItem(CLE_RESERVE, JSON.stringify(lireReserve().filter(e => !memeEntree(e, entree))));
+}
+function refuserSuppression(message) {
+  $('s-erreur').textContent = message;
+  $('s-erreur').hidden = false;
+  $('s-erreur').scrollIntoView({ block: 'nearest' });
+}
+function allerAccueil() {
+  saisieInitiale = null;
+  if (profondeur() > 0) { versAccueil = true; history.go(-profondeur()); }
+  else { history.replaceState({ profondeur: 0 }, '', '#/'); afficher(); }
+}
+function texteSuppression(c) {
+  const tous = tousLesPointages(c.id), n = tous.length, actifs = tous.filter(p => !p.range), retires = n - actifs.length;
+  let quoi = 'Le chantier, qui n’a aucun pointage, quitte ta liste.';
+  if (n) quoi = 'Le chantier et ' + (n === 1 ? 'son pointage' : 'ses ' + n + ' pointages')
+    + (!actifs.length ? (n === 1 ? ' retiré' : ' retirés')
+      : (retires ? ', dont ' + retires + (retires === 1 ? ' retiré' : ' retirés') : '') + ' (' + chiffresDe(somme(actifs, Date.now())) + ')' + (retires ? ',' : ''))
+    + ' quittent ta liste.';
+  return quoi + ' Tu pourras le remettre depuis «' + ESP + 'Chantiers supprimés' + ESP + '», en bas de Mes chantiers.'
+    + (actifs.length ? '\nPas encore facturé' + ESP + '? Exporte d’abord ses heures.' : '');
+}
+function demanderSuppression() {
+  if (!relire()) return;
+  const c = trouver(formulaireDe);
+  if (!c) return allerAccueil();
+  $('s-erreur').hidden = true;
+  const p = ouvert();
+  if (p && p.chantierId === c.id) return refuserSuppression(MESSAGE_EN_COURS);
+  const vu = empreinteEntiere(c);
+  demander({ titre: 'Supprimer ' + numeroDe(c) + ' · ' + c.nom + ESP + '?', texte: texteSuppression(c),
+    oui: 'Oui, supprimer', classe: 'rouge', non: 'Non, je le garde', action: () => supprimer(c.id, vu) });
+}
+function supprimer(id, vu) {
+  if (!relire()) return;
+  const c = trouver(id);
+  if (!c) return allerAccueil();
+  const p = ouvert();
+  if (p && p.chantierId === id) return refuserSuppression(MESSAGE_EN_COURS);
+  if (empreinteEntiere(c) !== vu) return refuserSuppression(MESSAGE_CHANGE_AILLEURS);
+  let entree;                       // d'abord la réserve, ensuite seulement on retire
+  try { entree = mettreEnReserve(c); } catch (e) { return refuserSuppression(MESSAGE_ECRITURE); }
+  const ok = Boite.modifier(d => {
+    d.dernierNumero = Math.max(d.dernierNumero || 0, c.numero);
+    d.chantiers = d.chantiers.filter(x => x.id !== id);
+    d.pointages = d.pointages.filter(x => x.chantierId !== id);
+  });
+  if (!ok) return refuserSuppression(Boite.lisible ? MESSAGE_ECRITURE : MESSAGE_ILLISIBLE);
+  proposerAnnulation(entree);
+  allerAccueil();
+}
+/* Remettre un chantier de la réserve : il revient comme avant et quitte la réserve (déplacé, jamais effacé).
+   S'il est déjà là (vieille sauvegarde récupérée dans une autre fenêtre), la réserve ne bouge pas. */
+function remettreChantier(entree) {
+  const rang = new Map();
+  try { ordreConnu(lireReserve()).forEach((id, i) => rang.set(id, i)); } catch (e) { return false; }
+  let remis = false;
+  const ok = Boite.modifier(d => {
+    if (d.chantiers.some(x => x.id === entree.chantier.id)) return;      // déjà là : rien en double
+    remis = true;
+    const chantier = { ...entree.chantier };
+    /* Seulement après « Récupérer mes heures » d'une vieille sauvegarde : le numéro a pu être redonné. */
+    if (d.chantiers.some(x => x.numero === chantier.numero)) chantier.numero = d.dernierNumero = prochainNumero();
+    const place = d.chantiers.findIndex(x => x.numero > chantier.numero);
+    d.chantiers.splice(place < 0 ? d.chantiers.length : place, 0, chantier);
+    const ids = new Set(d.pointages.map(x => x.id));
+    d.pointages.push(...entree.pointages.filter(x => !ids.has(x.id)));
+    const r = x => rang.has(x.id) ? rang.get(x.id) : Infinity;
+    d.pointages.sort((a, b) => r(a) === r(b) ? 0 : r(a) - r(b));
+  });
+  if (!ok) { prevenir(Boite.lisible ? MESSAGE_ECRITURE : MESSAGE_ILLISIBLE); scrollTo(0, 0); return false; }
+  /* Rien ne quitte la réserve sans être revenu dans la liste. */
+  if (remis) try { sortirDeReserve(entree); } catch (e) { /* elle reste en réserve, cachée tant que le chantier est là */ }
+  return true;
+}
+/* Ce que « Remettre » ramène : la suppression la plus récente, plus les pointages des anciennes de ce chantier
+   qui lui manquent (reconnus à leur identifiant : jamais de doublon). Les anciennes restent dans la réserve. */
+function entreeComplete(entree, reserve) {
+  const ids = new Set(entree.pointages.map(p => p.id)), pointages = entree.pointages.slice();
+  reserve.filter(e => e.chantier.id === entree.chantier.id).sort((a, b) => b.supprimeLe - a.supprimeLe)
+    .forEach(e => e.pointages.forEach(p => { if (!ids.has(p.id)) { ids.add(p.id); pointages.push(p); } }));
+  return { ...entree, pointages };
+}
+/* « 3 pointages, dont 1 retiré · 5 h 30 · 110,00 € », « aucun pointage » ou « 2 pointages retirés » */
+function resumePointages(pointages, maintenant) {
+  const actifs = pointages.filter(p => !p.range), n = pointages.length, retires = n - actifs.length;
+  if (!n) return nombrePointages(n);
+  if (!actifs.length) return nombrePointages(n) + (n === 1 ? ' retiré' : ' retirés');
+  return nombrePointages(n) + (retires ? ', dont ' + retires + (retires === 1 ? ' retiré' : ' retirés') : '')
+    + ' · ' + chiffresDe(somme(actifs, maintenant));
+}
+function remplirSupprimes() {
+  let reserve = [];
+  try { reserve = lireReserve(); } catch (e) { /* illisible : rien à montrer, rien à toucher */ }
+  /* Une ligne par chantier : la suppression la plus récente. Les anciennes restent dans la réserve. */
+  const vus = new Set();
+  const montres = reserve.filter(e => !trouver(e.chantier.id)).sort((a, b) => b.supprimeLe - a.supprimeLe)
+    .filter(e => !vus.has(e.chantier.id) && !!vus.add(e.chantier.id)).map(e => entreeComplete(e, reserve));
+  const deplie = supprimesOuverts && montres.length > 0;
+  $('voir-supprimes').hidden = montres.length === 0;
+  $('voir-supprimes').textContent = 'Chantiers supprimés (' + montres.length + ')';
+  $('voir-supprimes').setAttribute('aria-expanded', String(deplie));
+  const liste = $('supprimes');
+  liste.textContent = '';
+  liste.hidden = !deplie;
+  montres.forEach(e => {
+    const ligne = document.createElement('div'), texte = document.createElement('span'), bouton = document.createElement('button');
+    ligne.className = 'ecarte';
+    texte.textContent = numeroDe(e.chantier) + ' · ' + e.chantier.nom + ' — supprimé le ' + JOURS[new Date(e.supprimeLe).getDay()] + ' ' + jourAn(e.supprimeLe)
+      + ' · ' + resumePointages(e.pointages, e.supprimeLe);
+    bouton.type = 'button';
+    bouton.className = 'petit';
+    bouton.textContent = 'Remettre';
+    bouton.addEventListener('click', ev => { noterAppui(ev); demanderRemise(e); });
+    ligne.append(texte, bouton);
+    liste.appendChild(ligne);
+  });
+}
+function demanderRemise(entree) {
+  if (!relire()) return;
+  if (trouver(entree.chantier.id)) return afficher();
+  const faire = () => { if (!relire()) return; if (remettreChantier(entree)) { if (annulation && memeEntree(annulation.entree, entree)) finAnnulation(); afficher(); } };
+  const maintenant = Date.now();
+  let autre;
+  entree.pointages.some(p => !p.range && (autre = chevauche(p.id, p.debut, p.fin, maintenant)));
+  if (autre) return questionChevauchement(autre, 'Non, je le laisse supprimé', 'Remettre quand même', faire,
+    'Le chantier revient avec' + ESP + ': ' + resumePointages(entree.pointages, entree.supprimeLe) + '.');
+  faire();
+}
+$('voir-supprimes').addEventListener('click', e => { noterAppui(e); supprimesOuverts = !supprimesOuverts; remplirSupprimes(); });
+function proposerAnnulation(entree) {
+  finAnnulation();
+  annulation = { entree, limite: performance.now() + DELAI_ANNULER, minuterie: setInterval(decompter, 100) };
+  $('annul-texte').textContent = 'Chantier ' + numeroDe(entree.chantier) + ' · ' + entree.chantier.nom + ' supprimé.';
+  $('annul').hidden = false;
+  decompter();
+  hauteurAnnulation();
+}
+const hauteurAnnulation = () => { document.documentElement.style.setProperty('--annul', $('annul').offsetHeight + 'px'); };
+addEventListener('resize', hauteurAnnulation);
+function decompter() {
+  const reste = annulation.limite - performance.now();
+  /* Passé le délai, il reste tant qu'on est sur « Mes chantiers ». */
+  if (reste <= 0 && $('vue-liste').hidden) return finAnnulation();
+  $('annul-barre').style.width = Math.max(0, reste / DELAI_ANNULER * 100) + '%';
+  ecrireSi($('annul-reste'), reste > 0 ? Math.ceil(reste / 1000) + ESP + 's' : '');
+}
+/* Le bandeau s'en va ; le chantier reste dans « Chantiers supprimés ». */
+function finAnnulation() {
+  if (!annulation) return;
+  clearInterval(annulation.minuterie);
+  annulation = null;
+  $('annul').hidden = true;
+  hauteurAnnulation();
+  placerBoutons();
+}
+function annulerSuppression() {
+  if (!annulation || !relire()) return;
+  if (!remettreChantier(annulation.entree)) return;
+  finAnnulation();
+  if (saisieInitiale === null) afficher();      // jamais au milieu d'une saisie
+}
+$('supprimer').addEventListener('click', e => { noterAppui(e); demanderSuppression(); });
+$('annul-bouton').addEventListener('click', e => { noterAppui(e); annulerSuppression(); });
+addEventListener('pagehide', finAnnulation);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') finAnnulation(); });
 /* Appli ouverte deux fois : les changements faits ailleurs sont suivis tout de suite, sans toucher à une saisie. */
 addEventListener('storage', () => {
   const theme = Boite.lire().reglages.theme;
@@ -1523,6 +1791,7 @@ addEventListener('storage', () => {
 });
 
 cocher(Boite.donnees.reglages.theme);
+history.scrollRestoration = 'manual';
 history.replaceState({ profondeur: profondeur() }, '', location.hash || '#/');
 afficher();
 
